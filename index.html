@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Bluebonnet Heating &amp; Air · Same-day HVAC repair in Dallas, TX</title>
-  <meta name="description" content="Same-day heating, cooling and heat pump repair across Dallas. Upfront pricing, no surprises.">
+  <meta name="description" content="Same-day AC &amp; heating repair in Dallas. Upfront pricing, no surprises.">
   <meta name="theme-color" content="#0B1626">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -64,132 +64,96 @@
   </header>
 
   <main>
-    <!-- ============ HERO ============ -->
+    <!-- ============ HERO ============
+         Layers, bottom → top:
+         photo (warm, haze, cool) → lamp glow → giant number → cut-out (warm, cool) → tint → text + chip
+         Everything inside .hero__media shares one frame and one transform (camera push). -->
     <section class="hero" id="hero" aria-labelledby="hero-title">
       <div class="hero__stage">
 
-        <!-- Photo layers (all scaled together for the camera push) -->
         <div class="hero__media">
-          <!-- 1. hot afternoon grade -->
+          <!-- photo: hot afternoon grade -->
           <picture>
             <source media="(max-width: 767px), (max-aspect-ratio: 4/5)" srcset="images/hero-mobile.png" width="940" height="1672">
             <img class="hero__img hero__img--warm" src="images/hero.png" width="1672" height="941"
                  alt="Bluebonnet technician checking refrigerant pressure on an outdoor heat pump"
                  fetchpriority="high" decoding="async">
           </picture>
-          <!-- 2. heat-haze copy (desktop only; src set by JS so phones never download it twice) -->
+          <!-- photo: heat-haze copy (desktop only; src set by JS so phones never download it) -->
           <img class="hero__img hero__img--haze" data-src="images/hero.png" width="1672" height="941" alt="" aria-hidden="true">
-          <!-- 3. cool evening grade, faded in on scroll -->
+          <!-- photo: cool evening grade, faded in on scroll -->
           <picture>
             <source media="(max-width: 767px), (max-aspect-ratio: 4/5)" srcset="images/hero-mobile.png" width="940" height="1672">
             <img class="hero__img hero__img--cool" src="images/hero.png" width="1672" height="941" alt="" aria-hidden="true" decoding="async">
           </picture>
-          <!-- 4. wall lamp switching on -->
+
+          <div class="hero__shade" aria-hidden="true"></div>
+
+          <!-- giant odometer number -->
+          <div class="hero__number" aria-hidden="true">
+            <span class="odo"><span class="odo__strip" data-odo="tens"><span>8</span><span>7</span></span></span><span class="odo"><span class="odo__strip" data-odo="ones"><span>6</span><span>5</span><span>4</span><span>3</span><span>2</span><span>1</span><span>0</span><span>9</span><span>8</span><span>7</span><span>6</span><span>5</span><span>4</span><span>3</span><span>2</span></span></span><span class="odo__deg">°</span>
+          </div>
+
+          <!-- wall lamp switching on (light spills over the lettering) -->
           <div class="hero__lamp" aria-hidden="true"></div>
+
+          <!-- cut-out: technician (+ unit on desktop), pixel-aligned with the photo -->
+          <picture>
+            <source media="(max-width: 767px), (max-aspect-ratio: 4/5)" type="image/webp" srcset="images/hero-mobile-cutout.webp">
+            <source media="(max-width: 767px), (max-aspect-ratio: 4/5)" srcset="images/hero-mobile-cutout.png">
+            <source type="image/webp" srcset="images/hero-cutout.webp">
+            <img class="hero__img hero__cut hero__cut--warm" src="images/hero-cutout.png" width="1672" height="941" alt="" aria-hidden="true" decoding="async">
+          </picture>
+          <picture>
+            <source media="(max-width: 767px), (max-aspect-ratio: 4/5)" type="image/webp" srcset="images/hero-mobile-cutout.webp">
+            <source media="(max-width: 767px), (max-aspect-ratio: 4/5)" srcset="images/hero-mobile-cutout.png">
+            <source type="image/webp" srcset="images/hero-cutout.webp">
+            <img class="hero__img hero__cut hero__cut--cool" src="images/hero-cutout.png" width="1672" height="941" alt="" aria-hidden="true" decoding="async">
+          </picture>
         </div>
 
-        <!-- readability gradient + temperature tint -->
-        <div class="hero__shade" aria-hidden="true"></div>
         <div class="hero__tint hero__tint--warm" aria-hidden="true"></div>
         <div class="hero__tint hero__tint--cool" aria-hidden="true"></div>
 
-        <div class="hero__layout">
-          <div class="hero__content">
-            <h1 class="hero__title" id="hero-title">
-              <span class="hero__title-a"><span class="accent-warm">AC quit on you?</span><br> We'll fix it today.</span>
-              <span class="hero__title-b" aria-hidden="true"><span class="accent-cool">72°F.</span><br> Comfortable again.</span>
-            </h1>
-
-            <p class="hero__sub">Same-day heating, cooling and heat pump repair across Dallas. Upfront pricing, no surprises.</p>
-
-            <div class="hero__ctas">
-              <a class="btn btn--orange" href="#book" data-hero-book>Book a repair</a>
-              <a class="btn btn--glass" href="tel:+12145550187">Call (214) 555-0187</a>
-            </div>
-
-            <p class="hero__trust">
-              <span><strong>4.9 <span class="star" aria-hidden="true">★</span></strong><span class="sr-only"> stars</span> from 380+ Dallas homeowners</span>
-              <span class="sep" aria-hidden="true">·</span>
-              <span>Licensed &amp; insured</span>
-              <span class="sep" aria-hidden="true">·</span>
-              <span>Same-day service</span>
-            </p>
-          </div>
-
-          <!-- Floating glass cards (decorative "live diagnostics" story) -->
-          <div class="hero__cards" aria-hidden="true">
-
-            <div class="card glass card--temp">
-              <div class="card__head">
-                <span class="card__title">Indoor temperature</span>
-                <svg class="card__icon" viewBox="0 0 24 24" width="16" height="16"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="M10 13.5V5a2 2 0 1 1 4 0v8.5a4 4 0 1 1-4 0ZM12 9v7"/></svg>
-              </div>
-              <div class="temp"><span class="temp__num" data-temp>86</span><span class="temp__unit">°F</span></div>
-              <div class="swap card__status" data-swap="temp">
-                <span class="swap__a"><i class="dot dot--warm"></i>Cooling: not working</span>
-                <span class="swap__b"><i class="dot dot--cool"></i>Cooling: running</span>
-              </div>
-            </div>
-
-            <div class="card glass card--check">
-              <div class="card__head">
-                <span class="card__title">System check</span>
-                <span class="card__meta">Live</span>
-              </div>
-              <ul class="checks">
-                <li class="check">
-                  <span class="check__label">Refrigerant</span>
-                  <span class="swap check__state" data-check>
-                    <span class="swap__a is-pending"><i class="pulse"></i>Checking…</span>
-                    <span class="swap__b is-ok"><svg viewBox="0 0 20 20" width="18" height="18"><circle cx="10" cy="10" r="9" fill="currentColor"/><path d="m6 10.2 2.6 2.6L14 7.4" fill="none" stroke="#0B1626" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>OK</span>
-                  </span>
-                </li>
-                <li class="check">
-                  <span class="check__label">Electrical</span>
-                  <span class="swap check__state" data-check>
-                    <span class="swap__a is-pending"><i class="pulse"></i>Checking…</span>
-                    <span class="swap__b is-ok"><svg viewBox="0 0 20 20" width="18" height="18"><circle cx="10" cy="10" r="9" fill="currentColor"/><path d="m6 10.2 2.6 2.6L14 7.4" fill="none" stroke="#0B1626" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>OK</span>
-                  </span>
-                </li>
-                <li class="check">
-                  <span class="check__label">Airflow</span>
-                  <span class="swap check__state" data-check>
-                    <span class="swap__a is-pending"><i class="pulse"></i>Checking…</span>
-                    <span class="swap__b is-ok"><svg viewBox="0 0 20 20" width="18" height="18"><circle cx="10" cy="10" r="9" fill="currentColor"/><path d="m6 10.2 2.6 2.6L14 7.4" fill="none" stroke="#0B1626" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>OK</span>
-                  </span>
-                </li>
-              </ul>
-            </div>
-
-            <div class="card glass card--gauge">
-              <div class="gauge">
-                <svg class="gauge__svg" viewBox="0 0 100 100">
-                  <circle class="gauge__track" cx="50" cy="50" r="42"/>
-                  <circle class="gauge__bar" cx="50" cy="50" r="42"/>
-                </svg>
-                <span class="gauge__value"><span data-eff>34</span><small>%</small></span>
-              </div>
-              <div class="gauge__text">
-                <span class="card__title">Efficiency</span>
-                <span class="swap gauge__label" data-swap="gauge">
-                  <span class="swap__a">Needs attention</span>
-                  <span class="swap__b">All systems normal</span>
-                </span>
-              </div>
-            </div>
-
-            <div class="card glass card--tech">
-              <span class="live-dot"></span>
-              <span>Technician on site · <strong>Mike R.</strong></span>
-            </div>
-
+        <div class="hero__content">
+          <p class="hero__kicker swap" aria-live="off">
+            <span class="swap__a"><i class="dot dot--warm"></i>AC quit on you? Fixed today.</span>
+            <span class="swap__b" aria-hidden="true"><i class="dot dot--cool"></i>Comfortable again.</span>
+          </p>
+          <h1 class="hero__title" id="hero-title">Same-day AC &amp; heating repair in Dallas.</h1>
+          <div class="hero__ctas">
+            <a class="btn btn--orange" href="#book" data-hero-book>Book a repair</a>
+            <a class="btn btn--glass btn--round" href="tel:+12145550187" aria-label="Call (214) 555-0187">
+              <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20"><path fill="currentColor" d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1l-2.3 2.2Z"/></svg>
+            </a>
           </div>
         </div>
+
+        <!-- System check chip, beside the technician (desktop) -->
+        <div class="chip glass" aria-hidden="true">
+          <span class="chip__title">System check</span>
+          <ul class="chip__list">
+            <li class="tick" data-tick><span class="swap tick__icon"><i class="swap__a tick__pending"></i><svg class="swap__b tick__ok" viewBox="0 0 20 20" width="18" height="18"><circle cx="10" cy="10" r="9" fill="currentColor"/><path d="m6 10.2 2.6 2.6L14 7.4" fill="none" stroke="#0B1626" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Refrigerant</li>
+            <li class="tick" data-tick><span class="swap tick__icon"><i class="swap__a tick__pending"></i><svg class="swap__b tick__ok" viewBox="0 0 20 20" width="18" height="18"><circle cx="10" cy="10" r="9" fill="currentColor"/><path d="m6 10.2 2.6 2.6L14 7.4" fill="none" stroke="#0B1626" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Electrical</li>
+            <li class="tick" data-tick><span class="swap tick__icon"><i class="swap__a tick__pending"></i><svg class="swap__b tick__ok" viewBox="0 0 20 20" width="18" height="18"><circle cx="10" cy="10" r="9" fill="currentColor"/><path d="m6 10.2 2.6 2.6L14 7.4" fill="none" stroke="#0B1626" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Airflow</li>
+          </ul>
+        </div>
+
       </div>
     </section>
 
-    <!-- Empty section so the pinned scroll story has room to finish -->
-    <section class="after-hero" id="services" aria-label="Services"></section>
+    <!-- Section after the hero: trust strip on top, otherwise empty so the scroll can finish -->
+    <section class="after-hero" id="services" aria-label="Why Bluebonnet">
+      <div class="trust-strip">
+        <p class="trust">
+          <span><strong>4.9 <span class="star" aria-hidden="true">★</span></strong><span class="sr-only"> stars</span> from 380+ Dallas homeowners</span>
+          <span class="sep" aria-hidden="true">·</span>
+          <span>Licensed &amp; insured</span>
+          <span class="sep" aria-hidden="true">·</span>
+          <span>Same-day service</span>
+        </p>
+      </div>
+    </section>
   </main>
 
   <!-- Mobile floating action bar (appears once the hero "Book a repair" has scrolled away) -->

@@ -1,4 +1,4 @@
-/* Bluebonnet Heating & Air — hero scroll story (GSAP + ScrollTrigger) */
+/* Bluebonnet Heating & Air — "giant number" hero (GSAP + ScrollTrigger) */
 (() => {
   const header = document.querySelector('.site-header');
   const bar = document.querySelector('.action-bar');
@@ -14,36 +14,47 @@
     if (heroBook && 'IntersectionObserver' in window) {
       new IntersectionObserver(([e]) => setBar(!e.isIntersecting && e.boundingClientRect.top < 0)).observe(heroBook);
     } else setBar(true);
+    return; // static "86°" state stays
   }
-
-  if (!window.gsap || !window.ScrollTrigger) return; // CDN failed: static "problem" state stays
 
   gsap.registerPlugin(ScrollTrigger);
   // Don't refresh when the iOS address bar shows/hides (prevents jumps)
   ScrollTrigger.config({ ignoreMobileResize: true });
 
-  const hero      = document.querySelector('.hero');
-  const media     = hero.querySelector('.hero__media');
-  const coolImg   = hero.querySelector('.hero__img--cool');
-  const hazeImg   = hero.querySelector('.hero__img--haze');
-  const lamp      = hero.querySelector('.hero__lamp');
-  const tempNum   = hero.querySelector('[data-temp]');
-  const tempWrap  = hero.querySelector('.temp');
-  const effNum    = hero.querySelector('[data-eff]');
-  const gaugeVal  = hero.querySelector('.gauge__value');
-  const gaugeBar  = hero.querySelector('.gauge__bar');
-  const checks    = hero.querySelectorAll('[data-check]');
-  const titleA    = hero.querySelector('.hero__title-a');
-  const titleB    = hero.querySelector('.hero__title-b');
-  const warm      = hero.querySelector('.hero__tint--warm');
-  const cool      = hero.querySelector('.hero__tint--cool');
-  const cards     = hero.querySelectorAll('.card');
+  const hero    = document.querySelector('.hero');
+  const media   = hero.querySelector('.hero__media');
+  const hazeImg = hero.querySelector('.hero__img--haze');
+  const cools   = hero.querySelectorAll('.hero__img--cool, .hero__cut--cool'); // photo + cut-out, graded together
+  const lamp    = hero.querySelector('.hero__lamp');
+  const number  = hero.querySelector('.hero__number');
+  const tens    = hero.querySelector('[data-odo="tens"]');
+  const ones    = hero.querySelector('[data-odo="ones"]');
+  const kicker  = hero.querySelector('.hero__kicker');
+  const ticks   = hero.querySelectorAll('[data-tick]');
+  const warm    = hero.querySelector('.hero__tint--warm');
+  const cool    = hero.querySelector('.hero__tint--cool');
 
-  const CIRC = 2 * Math.PI * 42;                 // gauge circumference
-  const RED = 'hsl(0, 90%, 62%)';                // HSL → passes through amber/yellow
-  const GREEN = 'hsl(154, 69%, 55%)';            // #3DDC97
-  const PUSH = 1.08;                             // camera push
-  const PARALLAX = 0.045;                        // cards drift ~half as fast as the photo (0.08)
+  const FROM = 86, TO = 72;
+  const PUSH = 1.06;
+
+  /* ---------- Odometer ----------
+     ones strip: 6 5 4 3 2 1 0 9 8 7 6 5 4 3 2  (15 cells)
+     tens strip: 8 7                            (2 cells, rolls while 80 → 79)
+     Each step holds a crisp digit ~65% of the time and rolls in between. */
+  const ONES_CELLS = ones.children.length;   // 15
+  const TENS_CELLS = tens.children.length;   // 2
+  const setOnes = gsap.quickSetter(ones, 'yPercent');
+  const setTens = gsap.quickSetter(tens, 'yPercent');
+  const roll = (s) => {                       // s: steps taken (0 … 14), continuous
+    const i = Math.floor(s), f = s - i;
+    const t = gsap.utils.clamp(0, 1, (f - 0.35) / 0.3);
+    return i + t * t * (3 - 2 * t);           // smoothstep inside the roll window
+  };
+  const setOdometer = (v) => {
+    const s = roll(FROM - v);
+    setOnes(-(s / ONES_CELLS) * 100);
+    setTens(-(gsap.utils.clamp(0, 1, s - 6) / TENS_CELLS) * 100); // 80 → 79
+  };
 
   /* ---------- Heat haze (desktop only) ---------- */
   const turb = document.querySelector('#heat-haze feTurbulence');
@@ -64,7 +75,7 @@
     // k: 1 at 86°F → 0 at 72°F
     set(k) {
       if (!haze.enabled) return;
-      const scale = HAZE_MAX * Math.max(0, Math.min(1, k));
+      const scale = HAZE_MAX * gsap.utils.clamp(0, 1, k);
       if (scale < 0.05) {
         if (haze.on) {                 // fully off: no filter, no ticker
           haze.on = false;
@@ -93,66 +104,39 @@
   };
 
   // Cross-fade the two states inside a .swap element
-  const swap = (tl, el, at, dur = 0.35) => {
-    tl.to(el.querySelector('.swap__a'), { autoAlpha: 0, y: -6, duration: dur }, at)
-      .fromTo(el.querySelector('.swap__b'), { autoAlpha: 0, y: 6 }, { autoAlpha: 1, y: 0, duration: dur }, at + dur * 0.4);
-  };
-
-  // Parallax target for a card: its distance from the push origin × PARALLAX
-  const pushOrigin = () => getComputedStyle(media).transformOrigin.split(' ').map(parseFloat);
-  const parallax = (axis) => (i, el) => {
-    const r = el.getBoundingClientRect();
-    if (!r.width) return 0;
-    const h = hero.getBoundingClientRect();
-    const [ox, oy] = pushOrigin();
-    const c = axis === 'x'
-      ? r.left + r.width / 2 - h.left - gsap.getProperty(el, 'x')
-      : r.top + r.height / 2 - h.top - gsap.getProperty(el, 'y');
-    return (c - (axis === 'x' ? ox : oy)) * PARALLAX;
+  const swap = (tl, el, at, dur = 0.35, extra = {}) => {
+    tl.to(el.querySelector('.swap__a'), { autoAlpha: 0, duration: dur, ...extra.out }, at)
+      .fromTo(el.querySelector('.swap__b'),
+        { autoAlpha: 0, ...extra.fromIn },
+        { autoAlpha: 1, duration: dur, ...extra.toIn }, at + dur * 0.4);
   };
 
   // Timeline in abstract units (0 → 10). Scrub maps it onto the scroll distance.
   function buildStory({ motion }) {
     const tl = gsap.timeline({ paused: true, defaults: { ease: 'none' } });
-    const temp = { v: 86 };
-    const eff = { v: 34 };
+    const temp = { v: FROM };
 
-    // Camera push toward the technician + card parallax (whole scroll)
-    if (motion) {
-      tl.fromTo(media, { scale: 1 }, { scale: PUSH, duration: 10 }, 0);
-      tl.fromTo(cards, { x: 0, y: 0 }, { x: parallax('x'), y: parallax('y'), duration: 10 }, 0);
-    }
+    // Camera push: photo, number and cut-out together (one transform on .hero__media)
+    if (motion) tl.fromTo(media, { scale: 1 }, { scale: PUSH, duration: 10 }, 0);
 
-    // 1. System check rows turn green one by one
-    checks.forEach((row, i) => swap(tl, row, 0.4 + i * 1.1));
+    // 1. System check ticks turn green one by one
+    ticks.forEach((t, i) => swap(tl, t.querySelector('.tick__icon'), 1.0 + i * 1.5, 0.35, {
+      fromIn: { scale: 0.5 }, toIn: { scale: 1, ease: 'back.out(2)' }
+    }));
 
-    // 2. Temperature 86 → 72 (whole numbers), orange → neutral → ice blue; heat haze follows it
-    tl.to(temp, {
-      v: 72, duration: 6,
-      onUpdate: () => {
-        tempNum.textContent = Math.round(temp.v);
-        haze.set((temp.v - 72) / 14);
-      }
-    }, 0.6);
-    tl.fromTo(tempWrap, { color: '#FF7A2F' }, { color: '#EEF2F6', duration: 3 }, 0.6)
-      .to(tempWrap, { color: '#5CC8FF', duration: 3 }, 3.6);
-    swap(tl, hero.querySelector('[data-swap="temp"]'), 6.1);
+    // 2. 86° → 72°: odometer + heat haze follow the temperature
+    tl.fromTo(temp, { v: FROM }, {
+      v: TO, duration: 7.4,
+      onUpdate: () => { setOdometer(temp.v); haze.set((temp.v - TO) / (FROM - TO)); }
+    }, 0.5);
+    // colour: orange → warm white → ice blue (a straight blend goes muddy grey)
+    tl.fromTo(number, { color: '#FF7A2F' }, { color: '#F3E7DD', duration: 3.7 }, 0.5)
+      .to(number, { color: '#5CC8FF', duration: 3.7 }, 4.2);
 
-    // 3. Gauge 34% → 96%, red → green
-    tl.to(eff, {
-      v: 96, duration: 6,
-      onUpdate: () => { effNum.textContent = Math.round(eff.v); }
-    }, 1.2);
-    tl.fromTo(gaugeBar,
-      { strokeDashoffset: CIRC * (1 - 0.34), stroke: RED },
-      { strokeDashoffset: CIRC * (1 - 0.96), stroke: GREEN, duration: 6 }, 1.2);
-    tl.fromTo(gaugeVal, { color: RED }, { color: GREEN, duration: 6 }, 1.2);
-    swap(tl, hero.querySelector('[data-swap="gauge"]'), 6.8);
-
-    // 4. The light changes: hot afternoon grade → cool evening grade, warm tint → cool tint
-    tl.fromTo(coolImg, { opacity: 0 }, { opacity: 1, duration: 7.6 }, 0.2)
-      .fromTo(warm, { autoAlpha: 1 }, { autoAlpha: 0, duration: 7.6 }, 0.2)
-      .fromTo(cool, { autoAlpha: 0 }, { autoAlpha: 1, duration: 7.6 }, 0.2);
+    // 3. Light: hot afternoon → cool evening (photo + cut-out), warm tint → cool tint
+    tl.fromTo(cools, { opacity: 0 }, { opacity: 1, duration: 7.6 }, 0.3)
+      .fromTo(warm, { autoAlpha: 1 }, { autoAlpha: 0, duration: 7.6 }, 0.3)
+      .fromTo(cool, { autoAlpha: 0 }, { autoAlpha: 1, duration: 7.6 }, 0.3);
     // …and the wall lamp switches on (tiny flicker)
     tl.fromTo(lamp, { opacity: 0 }, {
       keyframes: [
@@ -160,15 +144,12 @@
         { opacity: 0.25, duration: 0.08 },
         { opacity: 1, duration: 0.3 }
       ]
-    }, 7.4);
+    }, 7.7);
 
-    // 5. Headline swap, then cards drift up and out
-    tl.to(titleA, { autoAlpha: 0, y: -24, duration: 0.6, ease: 'power1.in' }, 7.9)
-      .fromTo(titleB, { autoAlpha: 0, y: 24 }, { autoAlpha: 1, y: 0, duration: 0.6, ease: 'power1.out' }, 8.25);
-    tl.addLabel('fixed', 8.85);
-    tl.to(cards, { autoAlpha: 0, yPercent: -40, duration: 0.7, stagger: 0.1, ease: 'power1.in' }, 9);
-    tl.to({}, { duration: 0.2 }, 9.8); // short hold at the very end
+    // 4. Small line: "AC quit on you? Fixed today." → "Comfortable again."
+    swap(tl, kicker, 8.1, 0.5, { out: { y: -10 }, fromIn: { y: 10 }, toIn: { y: 0 } });
 
+    tl.to({}, { duration: 0.6 }, 9.4); // short hold at the very end
     return tl;
   }
 
@@ -181,14 +162,14 @@
     const { compact, reduce } = ctx.conditions;
 
     if (reduce) {
-      // No motion: final "fixed" state — no shimmer, push or parallax
-      const tl = buildStory({ motion: false });
-      tl.seek('fixed', false); // false = run onUpdate so the counters show 72 / 96
+      // No motion: final 72° state — no haze, no push, no rolling
+      buildStory({ motion: false }).progress(1, false); // false = run onUpdate so the odometer lands on 72
       return;
     }
 
     if (!compact) haze.enable();
     const tl = buildStory({ motion: true });
+    setOdometer(FROM);
 
     ScrollTrigger.create({
       trigger: hero,
@@ -207,7 +188,7 @@
   /* ---------- Header: transparent → floating glass pill after ~80px ---------- */
   ScrollTrigger.create({
     start: 80,
-    end: 'max',
+    end: '+=100000',                 // never reached → stays active down to the very bottom of the page
     onToggle: (self) => setPill(self.isActive)
   });
 
@@ -218,7 +199,7 @@
     pinnedContainer: hero,          // account for the pinned hero's extra scroll distance
     refreshPriority: -1,            // always refresh after the pin (also when matchMedia rebuilds it)
     start: 'bottom top',
-    end: 'max',
+    end: '+=100000',                 // never reached → stays visible down to the very bottom
     onToggle: (self) => setBar(self.isActive)
   });
 })();
