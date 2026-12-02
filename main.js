@@ -27,8 +27,10 @@
   const cools   = hero.querySelectorAll('.hero__img--cool, .hero__cut--cool'); // photo + cut-out, graded together
   const lamp    = hero.querySelector('.hero__lamp');
   const number  = hero.querySelector('.hero__number');
-  const tens    = hero.querySelector('[data-odo="tens"]');
-  const ones    = hero.querySelector('[data-odo="ones"]');
+  const tens    = [...hero.querySelectorAll('[data-odo="tens"]')];   // one strip per colour layer
+  const ones    = [...hero.querySelectorAll('[data-odo="ones"]')];
+  const layerMid  = hero.querySelector('.num-layer--mid');
+  const layerCool = hero.querySelector('.num-layer--cool');
   const kicker  = hero.querySelector('.hero__kicker');
   const ticks   = hero.querySelectorAll('[data-tick]');
   const warm    = hero.querySelector('.hero__tint--warm');
@@ -41,11 +43,14 @@
      ones strip: 6 5 4 3 2 1 0 9 8 7 6 5 4 3 2  (15 cells)
      tens strip: 8 7                            (2 cells, rolls while 80 → 79)
      Each step holds a crisp digit ~65% of the time and rolls in between. */
-  const ONES_CELLS = ones.children.length;   // 15
-  const TENS_CELLS = tens.children.length;   // 2
+  const ONES_CELLS = ones[0].children.length;   // 15
+  const TENS_CELLS = tens[0].children.length;   // 2
   const setOnes = gsap.quickSetter(ones, 'yPercent');
   const setTens = gsap.quickSetter(tens, 'yPercent');
+  // Phones: digits roll continuously with the scroll (no hold-then-snap); desktop keeps the hold.
+  let linearRoll = false;
   const roll = (s) => {                       // s: steps taken (0 … 14), continuous
+    if (linearRoll) return s;
     const i = Math.floor(s), f = s - i;
     const t = gsap.utils.clamp(0, 1, (f - 0.35) / 0.3);
     return i + t * t * (3 - 2 * t);           // smoothstep inside the roll window
@@ -117,32 +122,42 @@
      not when flicking fast, not when the scrub catches up. t is in timeline units (0 → 10). */
   const kickA = kicker.querySelector('.swap__a');
   const kickB = kicker.querySelector('.swap__b');
-  const C_HOT = '#FF7A2F', C_MID = '#F3E7DD', C_COOL = '#5CC8FF';
   const clamp01 = gsap.utils.clamp(0, 1);
+  // pre-built setters (no tween objects per frame) + a cache so unchanged values aren't re-written
+  const setMidOp  = gsap.quickSetter(layerMid, 'opacity');
+  const setCoolOp = gsap.quickSetter(layerCool, 'opacity');
+  const setAOp = gsap.quickSetter(kickA, 'opacity'), setAY = gsap.quickSetter(kickA, 'y', 'px');
+  const setBOp = gsap.quickSetter(kickB, 'opacity'), setBY = gsap.quickSetter(kickB, 'y', 'px');
+  const last = {};
+  const put = (key, v, fn) => { v = Math.round(v * 1000) / 1000; if (last[key] !== v) { last[key] = v; fn(v); } };
+  const vis = (el, key, show) => { if (last[key] !== show) { last[key] = show; el.style.visibility = show ? 'inherit' : 'hidden'; } };
   function applyStory(t) {
     const k = clamp01((t - 0.5) / 7.4);                  // 0 at 86°, 1 at 72° (t 0.5 → 7.9)
-    setOdometer(FROM + (TO - FROM) * k);
-    haze.set(1 - k);
-    // orange → warm white → ice blue (a straight blend goes muddy grey)
-    number.style.color = k < 0.5
-      ? gsap.utils.interpolate(C_HOT, C_MID, k / 0.5)
-      : gsap.utils.interpolate(C_MID, C_COOL, (k - 0.5) / 0.5);
+    put('k', k, (v) => {
+      setOdometer(FROM + (TO - FROM) * v);
+      haze.set(1 - v);
+      // orange → warm white → ice blue as an opacity crossfade of the three stacked colour layers
+      // (hot is always 1 underneath; warm white fades in over it, then ice over that)
+      setMidOp(v < 0.5 ? v / 0.5 : 1);
+      setCoolOp(v < 0.5 ? 0 : (v - 0.5) / 0.5);
+    });
     // "AC quit on you? Fixed today." → "Comfortable again." (t 8.1 → 8.8)
     const out = clamp01((t - 8.1) / 0.5);
     const inn = clamp01((t - 8.3) / 0.5);
-    gsap.set(kickA, { autoAlpha: 1 - out, y: -10 * out });
-    gsap.set(kickB, { autoAlpha: inn, y: 10 * (1 - inn) });
+    put('a', out, (v) => { setAOp(1 - v); setAY(-10 * v); vis(kickA, 'av', v < 1); });
+    put('b', inn, (v) => { setBOp(v); setBY(10 * (1 - v)); vis(kickB, 'bv', v > 0); });
   }
 
   // Timeline in abstract units (0 → 10). Scrub maps it onto the scroll distance.
-  function buildStory({ motion }) {
+  function buildStory({ motion, compact = false }) {
     const tl = gsap.timeline({ paused: true, defaults: { ease: 'none' }, onUpdate: () => applyStory(tl.time()) });
 
     // Camera push: photo, number and cut-out together (one transform on .hero__media)
     if (motion) tl.fromTo(media, { scale: 1 }, { scale: PUSH, duration: 10 }, 0);
 
     // 1. System check ticks turn green one by one
-    ticks.forEach((t, i) => swap(tl, t.querySelector('.tick__icon'), 1.0 + i * 1.5, 0.35, {
+    // (the chip is hidden on phones: don't animate it there)
+    if (!compact) ticks.forEach((t, i) => swap(tl, t.querySelector('.tick__icon'), 1.0 + i * 1.5, 0.35, {
       fromIn: { scale: 0.5 }, toIn: { scale: 1, ease: 'back.out(2)' }
     }));
 
@@ -173,6 +188,7 @@
     reduce: '(prefers-reduced-motion: reduce)'
   }, (ctx) => {
     const { compact, reduce } = ctx.conditions;
+    linearRoll = !!compact;
 
     if (reduce) {
       // No motion: final 72° state — no haze, no push, no rolling
@@ -182,7 +198,7 @@
     }
 
     if (!compact) haze.enable();
-    const tl = buildStory({ motion: true });
+    const tl = buildStory({ motion: true, compact });
     setOdometer(FROM);
 
     const story = ScrollTrigger.create({
@@ -191,9 +207,11 @@
       end: compact ? '+=200%' : '+=250%',
       pin: true,
       anticipatePin: 1,
-      scrub: compact ? true : 0.6,   // no catch-up lag on phones
+      scrub: compact ? 0.3 : 0.6,    // light smoothing on phones
       animation: tl,
-      invalidateOnRefresh: true
+      invalidateOnRefresh: true,
+      // will-change only while the story is on screen and running
+      onToggle: (self) => hero.classList.toggle('is-playing', self.isActive)
     });
 
     /* Header: transparent for the whole pinned 86° → 72° story (never a block over the number);

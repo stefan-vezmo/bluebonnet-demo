@@ -293,8 +293,12 @@ img, svg { display: block; }
 .hero__media {
   position: absolute; inset: 0; z-index: 0;
   transform-origin: calc(var(--fx) + var(--fw) * var(--push-x)) calc(var(--fy) + var(--fh) * var(--push-y));
-  will-change: transform;
 }
+/* will-change only while the pinned story is running (class set by main.js) */
+.hero.is-playing .hero__media,
+.hero.is-playing .odo__strip { will-change: transform; }
+.hero.is-playing .hero__img--cool,
+.hero.is-playing .hero__cut--cool { will-change: opacity; }
 
 /* Photo and cut-out: identical box, fit and position → pixel-aligned */
 .hero__img {
@@ -320,11 +324,12 @@ img, svg { display: block; }
     linear-gradient(180deg, transparent 73%, #000 86%);
 }
 .hero.haze-on .hero__img--haze { display: block; }
-.hero__img--cool { opacity: 0; filter: var(--grade-evening); will-change: opacity; }
+.hero__img--cool { opacity: 0; filter: var(--grade-evening); }
 
 /* Cut-out: same grades + a soft contact shadow that lifts him off the number */
 .hero__cut--warm { filter: var(--grade-hot) drop-shadow(0 10px 22px rgba(0, 0, 0, .3)); }
-.hero__cut--cool { opacity: 0; filter: var(--grade-evening) drop-shadow(0 10px 22px rgba(0, 0, 0, .3)); will-change: opacity; }
+.hero__cut--cool { opacity: 0; filter: var(--grade-evening) drop-shadow(0 10px 22px rgba(0, 0, 0, .3)); }
+.hero__cut-shadow { display: none; }
 
 .hero__cut-grade { display: none; }
 
@@ -348,12 +353,11 @@ img, svg { display: block; }
   left: var(--num-x);
   top: calc(var(--num-base) - var(--num-size) * 0.86);
   translate: -50% 0;
-  display: flex;
+  display: grid;
   font-family: var(--font-head);
   font-weight: 800;
   font-size: var(--num-size);
   line-height: .9;
-  color: #FF7A2F;
   opacity: var(--num-opacity);
   white-space: nowrap;
   pointer-events: none;
@@ -361,9 +365,15 @@ img, svg { display: block; }
 }
 .hero.haze-on .hero__number { filter: url(#heat-haze); }
 
+/* hot → warm white → ice: identical layers stacked; main.js fades the upper two in */
+.num-layer { grid-area: 1 / 1; display: flex; }
+.num-layer--hot  { color: #FF7A2F; }
+.num-layer--mid  { color: #F3E7DD; opacity: 0; }
+.num-layer--cool { color: #5CC8FF; opacity: 0; }
+
 /* Odometer: each digit is a vertical strip in a one-digit window */
 .odo { display: block; width: .6em; height: .9em; overflow: hidden; }
-.odo__strip { display: block; will-change: transform; }
+.odo__strip { display: block; }
 .odo__strip > span { display: block; height: .9em; text-align: center; }
 .odo__deg { display: block; width: .5em; margin-left: -.04em; }
 
@@ -639,7 +649,7 @@ img, svg { display: block; }
 }
 
 /* ---------- Steps + transitions (≤ 300ms) ---------- */
-.pc__stage { position: relative; transition: height .26s var(--ease); }
+.pc__stage { position: relative; }
 .pc-step { transition: opacity .24s ease, transform .24s var(--ease); }
 .pc-step.is-leaving { position: absolute; inset: 0 0 auto 0; pointer-events: none; }
 .pc-step.is-entering { opacity: 0; transform: translateX(16px); }
@@ -898,10 +908,11 @@ img, svg { display: block; }
   display: grid;
   grid-template-rows: 0fr;
   visibility: hidden;
-  transition: grid-template-rows .3s var(--ease), visibility 0s linear .3s;
 }
-.pc-checks__panel[data-open="true"] { grid-template-rows: 1fr; visibility: visible; transition: grid-template-rows .3s var(--ease), visibility 0s; }
+.pc-checks__panel[data-open="true"] { grid-template-rows: 1fr; visibility: visible; }
 .pc-checks__inner { min-height: 0; overflow: hidden; }
+.pc-checks__inner > ol { opacity: 0; transform: translateY(-6px); transition: opacity .25s ease, transform .25s var(--ease); }
+.pc-checks__panel[data-open="true"] .pc-checks__inner > ol { opacity: 1; transform: none; }
 .pc-checks ol { list-style: none; margin: 0; padding: 0 16px 20px; display: grid; gap: 12px; counter-reset: try; }
 .pc-checks li { counter-increment: try; display: grid; grid-template-columns: 24px 1fr; gap: 12px; font-size: 15px; line-height: 1.55; color: var(--body); }
 .pc-checks li::before {
@@ -1035,14 +1046,18 @@ img, svg { display: block; }
   right: calc((100% - 96px) / 6);
   height: 2px;
   border-radius: 2px;
-  background: rgba(255, 255, 255, .12);
   overflow: hidden;
 }
 .how__fill {
   display: block;
   width: 100%; height: 100%;
-  transform-origin: 0 50%;
   background: linear-gradient(90deg, var(--orange), #F3E7DD 50%, var(--ice));
+}
+.how__cover {                      /* the unfilled track colour (12% white on navy), shrinks away */
+  position: absolute; inset: 0;
+  background: #28323F;
+  transform-origin: 100% 50%;
+  transform: scaleX(0);            /* final state = fully filled */
 }
 .how__dot {
   position: relative; z-index: 1;
@@ -1113,8 +1128,15 @@ img, svg { display: block; }
   color: #0B1626;
   white-space: nowrap;
 }
-.mini-chip--pick { background: #0B1626; border-color: #0B1626; color: #FFFFFF; }
-.mini-chip__tick { display: grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; background: #2FBF86; color: #04261A; overflow: hidden; }
+.mini-chip--pick { position: relative; }
+.mini-chip__on {                   /* selected look, faded in with opacity */
+  position: absolute; inset: -1.5px;
+  display: flex; align-items: center; justify-content: center;
+  border-radius: 999px;
+  background: #0B1626;
+  color: #FFFFFF;
+}
+.mini-chip__tick { position: absolute; top: -7px; right: -7px; z-index: 1; display: grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; background: #2FBF86; color: #04261A; box-shadow: 0 0 0 2px #FFFFFF; }
 .mini-chip__tick .i { width: 12px; height: 12px; }
 
 .mini-line { display: flex; align-items: center; justify-content: space-between; padding: 9px 0; border-bottom: 1px solid #E4DED4; font-size: 14.5px; color: #4A5568; }
@@ -1164,8 +1186,8 @@ img, svg { display: block; }
 .rv-bars__label { font-family: var(--font-head); font-weight: 700; font-size: 13px; color: var(--ink); white-space: nowrap; }
 .rv-bars__label span[aria-hidden] { margin-left: 2px; color: #F2A93B; }
 .rv-bars__track { height: 6px; border-radius: 6px; background: #E4DED4; overflow: hidden; }
-.rv-bars__fill { display: block; height: 100%; width: calc(var(--w) * 1%); border-radius: inherit; background: #F2A93B; transition: width .4s cubic-bezier(.2, .7, .2, 1); }
-.rv-bars.is-pending .rv-bars__fill { width: 0; }
+.rv-bars__fill { display: block; height: 100%; width: 100%; border-radius: inherit; background: #F2A93B; transform-origin: 0 50%; transform: scaleX(calc(var(--w) / 100)); transition: transform .4s cubic-bezier(.2, .7, .2, 1); }
+.rv-bars.is-pending .rv-bars__fill { transform: scaleX(0); }
 .rv-bars li:nth-child(2) .rv-bars__fill { transition-delay: .04s; }
 .rv-bars li:nth-child(3) .rv-bars__fill { transition-delay: .08s; }
 .rv-bars__pct { font-size: 13px; color: var(--soft); text-align: right; font-variant-numeric: tabular-nums; }
@@ -1189,7 +1211,8 @@ img, svg { display: block; }
 }
 .rv-row--rev .rv-track { animation-name: rv-right; }
 .rv-row:hover .rv-track,
-.rv-row:focus-within .rv-track { animation-play-state: paused; }
+.rv-row:focus-within .rv-track,
+.rv-rows.is-paused .rv-track { animation-play-state: paused; }
 @keyframes rv-left  { from { transform: translateX(0); } to { transform: translateX(calc(-50% - 10px)); } }
 @keyframes rv-right { from { transform: translateX(calc(-50% - 10px)); } to { transform: translateX(0); } }
 /* reduced motion: still rows you scroll by hand */
@@ -1254,7 +1277,6 @@ img, svg { display: block; }
   white-space: nowrap;
   pointer-events: none;
   user-select: none;
-  will-change: transform;
 }
 .closing__title {
   margin: 0;
@@ -1336,7 +1358,8 @@ img, svg { display: block; }
   .mini { order: 4; margin-top: 24px; max-width: 340px; }
   .how__dot { position: absolute; left: 8px; top: 26px; margin: 0; }
   .how__line { top: 33px; bottom: 0; left: 14px; right: auto; width: 2px; height: auto; }
-  .how__fill { transform-origin: 50% 0; background: linear-gradient(180deg, var(--orange), #F3E7DD 50%, var(--ice)); }
+  .how__fill { background: linear-gradient(180deg, var(--orange), #F3E7DD 50%, var(--ice)); }
+  .how__cover { transform-origin: 50% 100%; transform: scaleY(0); }
 
   .reviews { --fade: 120px; padding: calc(var(--fade) + 40px) 0 96px; }
   .reviews__inner { grid-template-columns: 1fr; gap: 32px; }
@@ -1644,12 +1667,33 @@ img, svg { display: block; }
   .nav, .header-actions { display: none; }
   .brand { grid-column: 1 / -1; justify-self: center; }
   .brand__name { font-size: 22px; }
+  .site-header__inner,
   .site-header.is-scrolled .site-header__inner {
     max-width: calc(100% - 24px);
     height: 54px;
     padding: 0 20px;
-    transform: translateY(10px);
+    transform: translateY(10px);          /* also makes the inner a stacking context for ::before */
+    background: transparent;
+    border-color: transparent;
+    box-shadow: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    transition: none;
   }
+  .site-header__inner::before {           /* the glass pill: only its opacity animates */
+    content: "";
+    position: absolute; inset: -1px; z-index: -1;
+    border-radius: inherit;
+    border: 1px solid var(--glass-border);
+    background: var(--glass-bg);
+    box-shadow: var(--glass-shadow), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(140%);
+    backdrop-filter: blur(var(--glass-blur)) saturate(140%);
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity .3s ease, visibility 0s linear .3s;
+  }
+  .site-header.is-scrolled .site-header__inner::before { opacity: 1; visibility: visible; transition: opacity .3s ease, visibility 0s; }
 
   .hero { min-height: 0; }
 
@@ -1670,6 +1714,22 @@ img, svg { display: block; }
   }
   .hero__img--haze { display: none !important; }
   .hero.haze-on .hero__number { filter: none; }
+
+  /* the warm / cool grades are baked into the compact images: no CSS filters on these big layers,
+     the colour change is just the cool layer's opacity */
+  .hero__img--warm, .hero__img--cool,
+  .hero__cut--warm, .hero__cut--cool { filter: none; }
+  /* soft shadow behind him, pre-rendered as a gradient (replaces the drop-shadow filter) */
+  .hero__cut-shadow {
+    display: block;
+    position: absolute;
+    left: calc(var(--fx) + var(--fw) * 0.47);
+    top: calc(var(--fy) + var(--fh) * 0.52);
+    width: calc(var(--fw) * 0.40);
+    height: calc(var(--fh) * 0.30);
+    background: radial-gradient(closest-side, rgba(0, 0, 0, .28), rgba(0, 0, 0, .12) 55%, rgba(0, 0, 0, 0));
+    pointer-events: none;
+  }
 
   .hero__number {
     --num-size: 54cqw;                               /* "86°" ≈ 90% of the screen width */
@@ -1811,7 +1871,7 @@ img, svg { display: block; }
 @media (max-width: 767px) {
   /* 1. logo a little lower (back in the pill's centre once the header turns into the pill) */
   .brand { transition: translate .45s cubic-bezier(.2, .8, .2, 1); }
-  .site-header:not(.is-scrolled) .brand { translate: 0 14px; }
+  .site-header:not(.is-scrolled) .brand { translate: 0 9px; }   /* header row now sits 10px lower */
 
   /* 2. navy grade over the upper half of the photo, in frame coordinates, so the photo
         (.hero__shade) and the technician (.hero__cut-grade, masked to the cut-out) get
@@ -1839,9 +1899,20 @@ img, svg { display: block; }
   }
   .hero__cut-grade {
     display: block;
-    -webkit-mask: url(images/hero-mobile-cutout.webp) 0 0 / 100% 100% no-repeat;
-    mask: url(images/hero-mobile-cutout.webp) 0 0 / 100% 100% no-repeat;
+    -webkit-mask: url(images/opt/hero-mobile-cutout-warm-675.webp) 0 0 / 100% 100% no-repeat;
+    mask: url(images/opt/hero-mobile-cutout-warm-675.webp) 0 0 / 100% 100% no-repeat;
   }
+  /* the wall lamp sits off-screen on phones; its screen blend mode would still cost a layer */
+  .hero__lamp { display: none; }
+  /* blur budget on phones: only the header pill and the sticky pill keep backdrop-filter */
+  .hero__trust,
+  .btn--glass {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  .hero__trust { background: rgba(12, 24, 42, .82); }
+  .btn--glass { background: rgba(12, 24, 42, .84); }
+  .action-bar .btn--glass { background: rgba(255, 255, 255, .08); }   /* already inside the glass bar */
 
   /* number: exactly the desktop look (same opacity, normal blend, no glow); the navy grade
      above darkens the wall so the see-through digits stay readable */

@@ -36,7 +36,7 @@
   if (how && hasGsap) {
     const pin = how.querySelector('[data-how-pin]');
     const track = how.querySelector('[data-how-steps]');
-    const fill = how.querySelector('[data-how-fill]');
+    const cover = how.querySelector('[data-how-cover]');   // shrinks to reveal the gradient line (transform only)
     const steps = [...how.querySelectorAll('[data-how-step]')];
     const NUM_OP = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--num-opacity')) || 0.7;
     const q = (step, sel) => step.querySelector(sel);
@@ -48,11 +48,9 @@
           .fromTo(q(step, '[data-how-tick]'), { scale: 0 }, { scale: 1, duration: 0.3, ease: 'back.out(2)' }, at + 0.1)
           .fromTo(q(step, '[data-how-pop]'), { autoAlpha: 0, scale: 0.6, y: 6 }, { autoAlpha: 1, scale: 1, y: 0, duration: 0.45, ease: 'back.out(2.2)' }, at + 0.45);
       } else if (i === 1) {
-        tl.fromTo(q(step, '[data-how-chip]'),
-          { backgroundColor: '#FFFFFF', borderColor: '#D6CEC1', color: '#0B1626' },
-          { backgroundColor: '#0B1626', borderColor: '#0B1626', color: '#FFFFFF', duration: 0.35 }, at)
-          .fromTo(q(step, '[data-how-tick]'), { scale: 0, width: 0, marginRight: -6 },
-            { scale: 1, width: 18, marginRight: 0, duration: 0.35, ease: 'back.out(2)' }, at + 0.15);
+        // selected look = an overlay faded in; tick = a corner badge that scales in (opacity/transform only)
+        tl.fromTo(q(step, '[data-how-chip]'), { opacity: 0 }, { opacity: 1, duration: 0.3 }, at)
+          .fromTo(q(step, '[data-how-tick]'), { scale: 0 }, { scale: 1, duration: 0.3, ease: 'back.out(2)' }, at + 0.15);
       } else {
         tl.fromTo(step.querySelectorAll('[data-how-line]'), { autoAlpha: 0, x: -8 }, { autoAlpha: 1, x: 0, duration: 0.35, stagger: 0.25 }, at)
           .fromTo(q(step, '[data-how-tick]'), { scale: 0 }, { scale: 1, duration: 0.3, ease: 'back.out(2)' }, at + 0.4);
@@ -81,8 +79,8 @@
         // (its card, number and text are in their final CSS state; only its little moment plays
         // right away), the line runs 0 → 7 and steps 02 / 03 activate at its dots (3.5 / 7)
         const tl = gsap.timeline({ defaults: { ease: 'none' } });
-        // revealed with a clip (not scaled) so the colour stays put: orange at 01, ice at 03
-        tl.fromTo(fill, { clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0% 0 0)', duration: 7, ease: 'none' }, 0);
+        // the gradient line stays put (orange at 01, ice at 03); a cover strip shrinks off it
+        tl.fromTo(cover, { scaleX: 1 }, { scaleX: 0, duration: 7, ease: 'none' }, 0);
         addMoment(tl, steps[0], 0, 0.2);
         addStep(tl, steps[1], 1, 3.5);
         addStep(tl, steps[2], 2, 7);
@@ -101,9 +99,9 @@
       }
 
       // no pin: the line follows the scroll, each step plays once when it comes into view
-      const [from, to] = wide ? ['inset(0 100% 0 0)', 'inset(0 0% 0 0)'] : ['inset(0 0 100% 0)', 'inset(0 0 0% 0)'];
-      gsap.fromTo(fill, { clipPath: from }, {
-        clipPath: to, ease: 'none',
+      const axis = wide ? 'scaleX' : 'scaleY';
+      gsap.fromTo(cover, { [axis]: 1 }, {
+        [axis]: 0, ease: 'none',
         scrollTrigger: { trigger: track, start: 'top 90%', end: 'bottom 60%', scrub: 0.4 }
       });
       steps.forEach((step, i) => {
@@ -157,17 +155,28 @@
       ev.forEach(([n, f]) => row.addEventListener(n, f));
       row.addEventListener('touchstart', pause, { passive: true });
       row.addEventListener('touchend', resume, { passive: true });
-      let id = requestAnimationFrame(function step(now) {
+      // the loop only runs while the row is on screen and the tab is visible
+      let id = 0;
+      const step = (now) => {
         id = requestAnimationFrame(step);
         const dt = Math.min(64, now - last);
         last = now;
-        if (paused || !inView(row)) return;
+        if (paused) return;
         const period = firstClone.offsetLeft - track.firstElementChild.offsetLeft; // one set of cards
         x += dt * 0.024;                                   // ~24 px per second
         if (x >= period) x -= period;
         row.scrollLeft = x;
-      });
+      };
+      const run = () => {
+        const should = !document.hidden && inView(row);
+        if (should && !id) { last = performance.now(); x = row.scrollLeft; id = requestAnimationFrame(step); }
+        if (!should && id) { cancelAnimationFrame(id); id = 0; }
+      };
+      const stopView = onView(run);
+      document.addEventListener('visibilitychange', run);
       stops.push(() => {
+        stopView();
+        document.removeEventListener('visibilitychange', run);
         cancelAnimationFrame(id);
         clearTimeout(resumeT);
         ev.forEach(([n, f]) => row.removeEventListener(n, f));
@@ -213,6 +222,14 @@
     }
     build();
     phoneMQ.addEventListener('change', build);
+    // pause the CSS marquee when it's off-screen or the tab is hidden (no work for invisible motion)
+    const section = list.closest('.reviews');
+    const syncPause = () => {
+      if (!rowsEl) return;
+      rowsEl.classList.toggle('is-paused', document.hidden || !inView(section));
+    };
+    onView(syncPause);
+    document.addEventListener('visibilitychange', syncPause);
     reduceMQ.addEventListener('change', build);
   }
 
@@ -231,9 +248,14 @@
   const closing = document.querySelector('[data-closing]');
   if (closing && hasGsap) {
     gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
-      gsap.fromTo(closing.querySelector('[data-closing-bg]'), { yPercent: -14 }, {
+      const bg = closing.querySelector('[data-closing-bg]');
+      gsap.fromTo(bg, { yPercent: -14 }, {
         yPercent: 14, ease: 'none',
-        scrollTrigger: { trigger: closing, start: 'top bottom', end: 'bottom top', scrub: true }
+        scrollTrigger: {
+          trigger: closing, start: 'top bottom', end: 'bottom top', scrub: true,
+          // only updates while on screen; will-change only then too
+          onToggle: (self) => { bg.style.willChange = self.isActive ? 'transform' : 'auto'; }
+        }
       });
     });
   }

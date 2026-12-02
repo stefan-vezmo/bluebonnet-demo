@@ -11,8 +11,10 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
 
-  <link rel="preload" as="image" href="images/hero-mobile.png" media="(max-width: 767px), (max-aspect-ratio: 4/5)">
-  <link rel="preload" as="image" href="images/hero.png" media="(min-width: 768px) and (min-aspect-ratio: 4/5)">
+  <!-- preload only the first hero photo (warm), for the layout in use -->
+  <link rel="preload" as="image" type="image/webp" href="images/opt/hero-mobile-warm-675.webp" media="(max-width: 767px)" fetchpriority="high">
+  <link rel="preload" as="image" type="image/webp" href="images/opt/hero-mobile-warm-940.webp" media="(min-width: 768px) and (max-aspect-ratio: 4/5)" fetchpriority="high">
+  <link rel="preload" as="image" type="image/webp" imagesrcset="images/opt/hero-1200.webp 1200w, images/opt/hero-1672.webp 1672w" imagesizes="100vw" media="(min-width: 768px) and (min-aspect-ratio: 4/5)" fetchpriority="high">
 
   <link rel="stylesheet" href="styles.css">
 </head>
@@ -72,43 +74,53 @@
       <div class="hero__stage">
 
         <div class="hero__media">
-          <!-- photo: hot afternoon grade -->
+          <!-- photo: hot afternoon grade (phones/tablets: grade baked into the image; desktop: CSS filter) -->
           <picture>
-            <source media="(max-width: 767px), (max-aspect-ratio: 4/5)" srcset="images/hero-mobile.png" width="940" height="1672">
-            <img class="hero__img hero__img--warm" src="images/hero.png" width="1672" height="941"
-                 alt="Bluebonnet technician checking refrigerant pressure on an outdoor heat pump"
+            <source media="(max-width: 767px)" type="image/webp" srcset="images/opt/hero-mobile-warm-675.webp">
+            <source media="(max-aspect-ratio: 4/5)" type="image/webp" srcset="images/opt/hero-mobile-warm-940.webp">
+            <source type="image/webp" srcset="images/opt/hero-1200.webp 1200w, images/opt/hero-1672.webp 1672w" sizes="100vw">
+            <img class="hero__img hero__img--warm" src="images/hero.png" width="1672" height="941" alt="Bluebonnet technician checking refrigerant pressure on an outdoor heat pump"
                  fetchpriority="high" decoding="async">
           </picture>
           <!-- photo: heat-haze copy (desktop only; src set by JS so phones never download it) -->
-          <img class="hero__img hero__img--haze" data-src="images/hero.png" width="1672" height="941" alt="" aria-hidden="true">
+          <img class="hero__img hero__img--haze" data-src="images/opt/hero-1672.webp" width="1672" height="941" alt="" aria-hidden="true">
           <!-- photo: cool evening grade, faded in on scroll -->
           <picture>
-            <source media="(max-width: 767px), (max-aspect-ratio: 4/5)" srcset="images/hero-mobile.png" width="940" height="1672">
-            <img class="hero__img hero__img--cool" src="images/hero.png" width="1672" height="941" alt="" aria-hidden="true" decoding="async">
+            <source media="(max-width: 767px)" type="image/webp" srcset="images/opt/hero-mobile-cool-675.webp">
+            <source media="(max-aspect-ratio: 4/5)" type="image/webp" srcset="images/opt/hero-mobile-cool-940.webp">
+            <source type="image/webp" srcset="images/opt/hero-1200.webp 1200w, images/opt/hero-1672.webp 1672w" sizes="100vw">
+            <img class="hero__img hero__img--cool" src="images/hero.png" width="1672" height="941" alt="" aria-hidden="true" fetchpriority="low" decoding="async">
           </picture>
 
           <div class="hero__shade" aria-hidden="true"></div>
 
           <!-- giant odometer number -->
           <div class="hero__number" aria-hidden="true">
-            <span class="odo"><span class="odo__strip" data-odo="tens"><span>8</span><span>7</span></span></span><span class="odo"><span class="odo__strip" data-odo="ones"><span>6</span><span>5</span><span>4</span><span>3</span><span>2</span><span>1</span><span>0</span><span>9</span><span>8</span><span>7</span><span>6</span><span>5</span><span>4</span><span>3</span><span>2</span></span></span><span class="odo__deg">°</span>
+            <!-- three identical layers in the hot / warm-white / ice colours: the colour change is an
+                 opacity crossfade (compositor-only) instead of re-painting the text every frame -->
+            <span class="num-layer num-layer--hot"><span class="odo"><span class="odo__strip" data-odo="tens"><span>8</span><span>7</span></span></span><span class="odo"><span class="odo__strip" data-odo="ones"><span>6</span><span>5</span><span>4</span><span>3</span><span>2</span><span>1</span><span>0</span><span>9</span><span>8</span><span>7</span><span>6</span><span>5</span><span>4</span><span>3</span><span>2</span></span></span><span class="odo__deg">°</span></span>
+            <span class="num-layer num-layer--mid"><span class="odo"><span class="odo__strip" data-odo="tens"><span>8</span><span>7</span></span></span><span class="odo"><span class="odo__strip" data-odo="ones"><span>6</span><span>5</span><span>4</span><span>3</span><span>2</span><span>1</span><span>0</span><span>9</span><span>8</span><span>7</span><span>6</span><span>5</span><span>4</span><span>3</span><span>2</span></span></span><span class="odo__deg">°</span></span>
+            <span class="num-layer num-layer--cool"><span class="odo"><span class="odo__strip" data-odo="tens"><span>8</span><span>7</span></span></span><span class="odo"><span class="odo__strip" data-odo="ones"><span>6</span><span>5</span><span>4</span><span>3</span><span>2</span><span>1</span><span>0</span><span>9</span><span>8</span><span>7</span><span>6</span><span>5</span><span>4</span><span>3</span><span>2</span></span></span><span class="odo__deg">°</span></span>
           </div>
 
           <!-- wall lamp switching on (light spills over the lettering) -->
           <div class="hero__lamp" aria-hidden="true"></div>
 
+          <!-- compact layouts: a soft pre-rendered shadow behind him (instead of a drop-shadow filter) -->
+          <div class="hero__cut-shadow" aria-hidden="true"></div>
+
           <!-- cut-out: technician (+ unit on desktop), pixel-aligned with the photo -->
           <picture>
-            <source media="(max-width: 767px), (max-aspect-ratio: 4/5)" type="image/webp" srcset="images/hero-mobile-cutout.webp">
-            <source media="(max-width: 767px), (max-aspect-ratio: 4/5)" srcset="images/hero-mobile-cutout.png">
-            <source type="image/webp" srcset="images/hero-cutout.webp">
+            <source media="(max-width: 767px)" type="image/webp" srcset="images/opt/hero-mobile-cutout-warm-675.webp">
+            <source media="(max-aspect-ratio: 4/5)" type="image/webp" srcset="images/opt/hero-mobile-cutout-warm-940.webp">
+            <source type="image/webp" srcset="images/opt/hero-cutout-1200.webp 1200w, images/opt/hero-cutout-1672.webp 1672w" sizes="100vw">
             <img class="hero__img hero__cut hero__cut--warm" src="images/hero-cutout.png" width="1672" height="941" alt="" aria-hidden="true" decoding="async">
           </picture>
           <picture>
-            <source media="(max-width: 767px), (max-aspect-ratio: 4/5)" type="image/webp" srcset="images/hero-mobile-cutout.webp">
-            <source media="(max-width: 767px), (max-aspect-ratio: 4/5)" srcset="images/hero-mobile-cutout.png">
-            <source type="image/webp" srcset="images/hero-cutout.webp">
-            <img class="hero__img hero__cut hero__cut--cool" src="images/hero-cutout.png" width="1672" height="941" alt="" aria-hidden="true" decoding="async">
+            <source media="(max-width: 767px)" type="image/webp" srcset="images/opt/hero-mobile-cutout-cool-675.webp">
+            <source media="(max-aspect-ratio: 4/5)" type="image/webp" srcset="images/opt/hero-mobile-cutout-cool-940.webp">
+            <source type="image/webp" srcset="images/opt/hero-cutout-1200.webp 1200w, images/opt/hero-cutout-1672.webp 1672w" sizes="100vw">
+            <img class="hero__img hero__cut hero__cut--cool" src="images/hero-cutout.png" width="1672" height="941" alt="" aria-hidden="true" fetchpriority="low" decoding="async">
           </picture>
           <!-- phones: the photo's navy grade, repeated on the technician only (masked to the cut-out) -->
           <div class="hero__cut-grade" aria-hidden="true"></div>
@@ -268,7 +280,7 @@
           <h2 class="how__heading" id="how-title">Fixed in three steps.</h2>
 
           <div class="how__track" data-how-steps>
-          <span class="how__line" aria-hidden="true"><span class="how__fill" data-how-fill></span></span>
+          <span class="how__line" aria-hidden="true"><span class="how__fill"></span><span class="how__cover" data-how-cover></span></span>
           <ol class="how__steps" role="list">
 
             <li class="how__step" data-how-step>
@@ -294,7 +306,7 @@
                 <p class="mini__label">Today</p>
                 <div class="mini-chips">
                   <span class="mini-chip">12–2 pm</span>
-                  <span class="mini-chip mini-chip--pick" data-how-chip><span class="mini-chip__tick" data-how-tick><svg class="i" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 6 9 17l-5-5"/></svg></span>2–4 pm</span>
+                  <span class="mini-chip mini-chip--pick">2–4 pm<span class="mini-chip__on" data-how-chip>2–4 pm</span><span class="mini-chip__tick" data-how-tick><svg class="i" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 6 9 17l-5-5"/></svg></span></span>
                   <span class="mini-chip">4–6 pm</span>
                 </div>
                 <p class="mini__foot">2-hour arrival window · <strong>Today 2–4 PM</strong></p>
