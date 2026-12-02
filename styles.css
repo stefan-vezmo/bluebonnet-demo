@@ -72,41 +72,84 @@ img, svg { display: block; }
   backdrop-filter: blur(var(--glass-blur)) saturate(140%);
 }
 
-/* ---------- Buttons ---------- */
+/* ---------- Buttons: one system for the whole site ----------
+   .btn               pill, 52px, Plus Jakarta Sans 600, 18px icons
+   .btn--sm           44px (header)
+   .btn--primary      orange: soft gradient, inner highlight, orange glow, arrow slides on hover
+   .btn--glass        secondary on dark: navy glass
+   .btn--outline      secondary on light: white, 1.5px navy outline
+   .btn--icon         square → circle, icon only (call)                                      */
 .btn {
+  --btn-h: 52px;
+  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  height: 52px;
+  height: var(--btn-h);
   padding: 0 24px;
-  border-radius: 12px;
+  border: 0;
+  border-radius: 999px;
   font-family: var(--font-head);
-  font-weight: 700;
-  font-size: 15.5px;
+  font-weight: 600;
+  font-size: 16px;
+  line-height: 1;
   letter-spacing: -0.01em;
   white-space: nowrap;
-  transition: transform .2s ease, background-color .2s ease, box-shadow .2s ease, border-color .2s ease;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform .2s cubic-bezier(.2, .8, .2, 1), box-shadow .2s ease, background-color .2s ease, border-color .2s ease, color .2s ease, filter .2s ease;
 }
-.btn--sm { height: 42px; padding: 0 18px; font-size: 14.5px; border-radius: 10px; }
+.btn .i, .btn .btn__arrow { width: 18px; height: 18px; flex: none; }
+.btn__arrow { margin-right: -2px; transition: transform .2s cubic-bezier(.2, .8, .2, 1); }
+.btn:hover .btn__arrow { transform: translateX(4px); }
+.btn:focus-visible { outline: 2px solid var(--ice); outline-offset: 3px; border-radius: 999px; }
+.btn--sm { --btn-h: 44px; padding: 0 20px; font-size: 15px; }
+.btn--icon { width: var(--btn-h); padding: 0; flex: none; }
 
-.btn--orange {
-  background: var(--orange);
+.btn--primary {
   color: #1A0D04;
-  box-shadow: 0 10px 28px -10px rgba(255, 122, 47, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+  background: linear-gradient(180deg, #FF8A45 0%, #F26A1F 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .25),
+    0 8px 22px -8px rgba(242, 106, 31, .6),
+    0 2px 6px -2px rgba(242, 106, 31, .35);
 }
-.btn--orange:hover { background: #FF8B48; transform: translateY(-1px); }
+.btn--primary:hover {
+  filter: brightness(1.06);
+  transform: translateY(-1px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .3),
+    0 12px 28px -8px rgba(242, 106, 31, .7),
+    0 3px 8px -2px rgba(242, 106, 31, .4);
+}
+.btn--primary:active {
+  filter: brightness(.98);
+  transform: translateY(1px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .2),
+    0 3px 10px -4px rgba(242, 106, 31, .55);
+}
 
 .btn--glass {
   color: var(--text);
-  background: rgba(255, 255, 255, 0.08);
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  -webkit-backdrop-filter: blur(14px);
-  backdrop-filter: blur(14px);
+  background: rgba(12, 24, 42, .5);
+  border: 1px solid rgba(255, 255, 255, .22);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .08), 0 8px 22px -12px rgba(0, 0, 0, .6);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+  backdrop-filter: blur(14px) saturate(140%);
 }
-.btn--glass:hover { background: rgba(255, 255, 255, 0.14); border-color: rgba(255, 255, 255, 0.32); transform: translateY(-1px); }
+.btn--glass:hover { background: rgba(12, 24, 42, .66); border-color: rgba(255, 255, 255, .34); transform: translateY(-1px); }
+.btn--glass:active { transform: translateY(1px); }
 
-.btn--round { width: 52px; padding: 0; border-radius: 50%; flex: none; }
+.btn--outline {
+  color: #0B1626;
+  background: #FFFFFF;
+  border: 1.5px solid #0B1626;
+}
+.btn--outline:hover { background: #F1ECE4; transform: translateY(-1px); }
+.btn--outline:active { transform: translateY(1px); background: #E9E3D9; }
+.btn--outline:focus-visible { outline-color: #0B1626; }
 
 .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 10px; flex: none; }
 .dot--warm { background: var(--orange); box-shadow: 0 0 0 3px rgba(255, 122, 47, .25); }
@@ -135,10 +178,10 @@ img, svg { display: block; }
   max-width: 100%;
   margin: 0 auto;
   padding: 0 var(--pad);
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);   /* equal side columns → nav exactly centred */
   align-items: center;
-  justify-content: space-between;
-  gap: 24px;
+  column-gap: 24px;
   border: 1px solid transparent;
   border-radius: 28px;
   background: rgba(12, 24, 42, 0);
@@ -168,7 +211,7 @@ img, svg { display: block; }
   backdrop-filter: blur(var(--glass-blur)) saturate(140%);
 }
 
-.brand { display: flex; flex-direction: column; line-height: 1; }
+.brand { grid-column: 1; justify-self: start; display: flex; line-height: 1; }
 .brand__name {
   font-family: var(--font-head);
   font-weight: 800;
@@ -184,15 +227,7 @@ img, svg { display: block; }
   background: var(--ice);
   vertical-align: baseline;
 }
-.brand__sub {
-  margin-top: 5px;
-  font-size: 11.5px;
-  font-weight: 500;
-  letter-spacing: 0.04em;
-  color: var(--faint);
-}
-
-.nav { display: flex; gap: clamp(20px, 2.6vw, 40px); }
+.nav { grid-column: 2; display: flex; gap: clamp(20px, 2.6vw, 40px); }
 .nav a {
   font-size: 15px;
   font-weight: 500;
@@ -201,7 +236,7 @@ img, svg { display: block; }
 }
 .nav a:hover { color: var(--text); }
 
-.header-actions { display: flex; align-items: center; gap: 22px; }
+.header-actions { grid-column: 3; justify-self: end; display: flex; align-items: center; gap: 24px; }
 .header-phone {
   display: inline-flex; align-items: center; gap: 8px;
   font-family: var(--font-head);
@@ -210,32 +245,10 @@ img, svg { display: block; }
   letter-spacing: -0.01em;
 }
 .header-phone svg { color: var(--orange); }
-.site-header.is-scrolled .btn--sm { border-radius: 999px; }
 
 @media (max-width: 1080px) {
   .nav { display: none; }
 }
-
-/* Compact rating pill: phones only (shown in the compact layout below) */
-.header-rating {
-  display: none;
-  align-items: center; gap: 6px;
-  height: 36px;
-  padding: 0 14px 0 12px;
-  border-radius: 999px;
-  border: 1px solid var(--glass-border);
-  background: var(--glass-bg);
-  box-shadow: 0 8px 24px -12px rgba(0, 0, 0, .6), inset 0 1px 0 rgba(255, 255, 255, .06);
-  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(140%);
-  backdrop-filter: blur(var(--glass-blur)) saturate(140%);
-  font-family: var(--font-head);
-  font-weight: 700;
-  font-size: 14px;
-  color: var(--text);
-}
-.header-rating__dot { width: 8px; height: 8px; border-radius: 50%; background: #3DDC97; box-shadow: 0 0 0 3px rgba(61, 220, 151, .22); }
-.header-rating__star { color: #FFC24A; font-size: 13px; }
-.header-rating:focus-visible { border-radius: 999px; }
 
 /* =========================================================
    HERO
@@ -391,6 +404,7 @@ img, svg { display: block; }
   animation: rise .9s cubic-bezier(.2, .7, .2, 1) both;
 }
 
+.hero__trust { display: none; }
 .hero__kicker {
   margin: 0;
   font-family: var(--font-head);
@@ -842,15 +856,7 @@ img, svg { display: block; }
 .pc-price .i { width: 24px; height: 24px; margin-top: 1px; color: var(--orange); }
 .pc-price strong { color: var(--ink); font-weight: 800; }
 .pc-actions { display: flex; flex-direction: column; gap: 8px; margin-top: 24px; }
-.pc-actions .btn { width: 100%; height: 56px; padding: 0 24px; font-size: 16px; }
-.pc-actions .btn--glass {             /* secondary: navy outline on white */
-  background: transparent;
-  color: var(--ink);
-  border: 1.5px solid var(--ink);
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
-}
-.pc-actions .btn--glass:hover { background: var(--ink); color: #FFFFFF; border-color: var(--ink); }
+.pc-actions .btn { width: 100%; }
 
 /* Quick checks: collapsed row, expands smoothly (grid-rows 0fr → 1fr) */
 .pc-checks { margin-top: 24px; border-radius: 16px; background: #F6F1E7; }
@@ -946,7 +952,6 @@ img, svg { display: block; }
 .pc__back:focus-visible { border-radius: 8px; }
 .pc-row:focus-visible { border-radius: 12px; }
 .pc-restart:focus-visible { border-radius: 999px; }
-.checker .btn:focus-visible { border-radius: 12px; }
 
 /* ---------- Booking placeholder (built next) — continues the light chapter ---------- */
 .booking { min-height: 60vh; scroll-margin-top: 96px; background: #F6F3EE; border-top: 1px solid #E4DED4; }
@@ -976,15 +981,16 @@ img, svg { display: block; }
 .action-bar { display: none; }
 
 /* =========================================================
-   COMPACT LAYOUT — phones (<768px) and portrait tablets
-   Logo · small line · giant number behind him · one button.
+   COMPACT LAYOUT — phones (<768px) and portrait tablets: "poster"
+   Logo centred alone · giant number + technician · bottom stack on a
+   navy gradient: trust pill → headline → Book a repair.
    ========================================================= */
 @media (max-width: 767px), (max-aspect-ratio: 4/5) {
   :root { --header-h: 64px; --pad: 20px; }
 
   .nav, .header-actions { display: none; }
-  .brand__name { font-size: 21px; }
-  .brand__sub { font-size: 11px; }
+  .brand { grid-column: 1 / -1; justify-self: center; }
+  .brand__name { font-size: 22px; }
   .site-header.is-scrolled .site-header__inner {
     max-width: calc(100% - 24px);
     height: 54px;
@@ -1007,8 +1013,7 @@ img, svg { display: block; }
     --fy: clamp(100cqh - var(--fh), 100cqh - var(--hero-floor) - env(safe-area-inset-bottom) - var(--fh) * 0.795, 0px);
     --push-x: 0.67;
     --push-y: 0.68;
-    --hero-floor: 118px;               /* boots sit this far above the bottom edge */
-    --fade-h: 132px;
+    --hero-floor: 248px;               /* boots sit just above the bottom stack (pill + headline + button) */
   }
   .hero__img--haze { display: none !important; }
   .hero.haze-on .hero__number { filter: none; }
@@ -1016,7 +1021,7 @@ img, svg { display: block; }
   .hero__number {
     --num-size: 54cqw;                               /* "86°" ≈ 90% of the screen width */
     --num-x: 50cqw;
-    --num-base: calc(var(--fy) + var(--fh) * 0.615); /* upper chest: head + shoulders cover the bottom of the digits */
+    --num-base: calc(var(--fy) + var(--fh) * 0.605); /* shoulders: head + shoulders cover the bottom of the digits */
     opacity: .9;
   }
   .hero__lamp {
@@ -1025,28 +1030,57 @@ img, svg { display: block; }
     width: calc(var(--fw) * 0.22);
   }
 
-  .hero__shade {
-    background:
-      linear-gradient(180deg, rgba(var(--navy-rgb), .94) 0%, rgba(var(--navy-rgb), .8) 18%, rgba(var(--navy-rgb), .38) 34%, rgba(var(--navy-rgb), .2) 52%, rgba(var(--navy-rgb), 0) 62%);
+  .hero__shade {                       /* top: just enough for the logo */
+    background: linear-gradient(180deg, rgba(var(--navy-rgb), .8) 0%, rgba(var(--navy-rgb), .35) 12%, rgba(var(--navy-rgb), 0) 24%);
+  }
+  /* bottom: navy gradient rising from the bottom edge (the same layer that fades to paper on desktop) */
+  .hero__fade {
+    height: calc(var(--hero-floor) + 150px + env(safe-area-inset-bottom));
+    background: linear-gradient(180deg,
+      rgba(var(--navy-rgb), 0) 0%,
+      rgba(var(--navy-rgb), .12) 16%,
+      rgba(var(--navy-rgb), .34) 32%,
+      rgba(var(--navy-rgb), .62) 50%,
+      rgba(var(--navy-rgb), .84) 66%,
+      rgba(var(--navy-rgb), .96) 82%,
+      var(--navy) 100%);
   }
 
-  /* headline at the top, one button at the bottom */
+  /* bottom stack: trust pill → headline → button (nothing at the top but the logo) */
   .hero__content {
     inset: 0;
     width: auto;
-    padding: calc(var(--header-h) + 32px) var(--pad) calc(24px + env(safe-area-inset-bottom));
+    padding: 0 var(--pad) calc(24px + env(safe-area-inset-bottom));
     transform: none;
     text-align: center;
     display: flex;
     flex-direction: column;
-    justify-content: space-between;
+    justify-content: flex-end;
+    align-items: stretch;
     pointer-events: none;
   }
+  .hero__trust {
+    display: inline-flex; align-items: center; gap: 8px;
+    align-self: center;
+    height: 32px;
+    margin: 0 0 16px;
+    padding: 0 14px 0 12px;
+    border-radius: 999px;
+    border: 1px solid var(--glass-border);
+    background: rgba(12, 24, 42, .55);
+    -webkit-backdrop-filter: blur(14px) saturate(140%);
+    backdrop-filter: blur(14px) saturate(140%);
+    font-size: 13px;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+  .hero__trust strong { color: var(--text); font-weight: 600; }
+  .hero__trust .star { color: #FFC24A; }
   .hero__content > * { pointer-events: auto; }
   /* "AC quit on you? / Fixed today." is the headline on phones */
   .hero__kicker {
     font-weight: 800;
-    font-size: clamp(34px, 9.2cqw, 38px);
+    font-size: clamp(36px, 10.2cqw, 42px);
     line-height: 1.04;
     letter-spacing: -0.035em;
   }
@@ -1059,18 +1093,21 @@ img, svg { display: block; }
     position: absolute; width: 1px; height: 1px; overflow: hidden;
     clip: rect(0 0 0 0); white-space: nowrap; margin: -1px;
   }
-  .hero__ctas { margin: 0; }
-  .hero__ctas .btn--orange { flex: 1; height: 52px; }
-  .hero__ctas .btn--round { display: none; }
+  .hero__ctas { margin: 24px 0 0; }
+  .hero__ctas .btn--primary { flex: 1; }
+  .hero__ctas .btn--icon { display: none; }
 
-  /* the long trust badge is desktop-only; phones get the rating pill in the header */
+  /* the long trust badge is desktop-only; phones get the short pill in the bottom stack */
   .trust-pill { display: none; }
-  .header-rating { display: inline-flex; }
 
+  /* the hero ends in solid navy here, so the light section starts with a navy → paper blend */
+  .checker {
+    padding-top: calc(120px + 48px);
+    background:
+      linear-gradient(180deg, #0B1626 0, #1B2533 17px, #3A424D 36px, #7A7F85 60px, #B9BABA 82px, #E2E0DB 102px, #F6F3EE 120px) no-repeat,
+      #F6F3EE;
+  }
   .chip { display: none; }
-
-  .trust-strip { padding: 18px var(--pad); }
-  .trust { font-size: 13.5px; gap: 4px 10px; }
 
   /* Floating glass pill; hidden until the hero "Book a repair" is out of view */
   .action-bar {
@@ -1083,8 +1120,8 @@ img, svg { display: block; }
     gap: 8px;
     max-width: 440px;
     margin: 0 auto;
-    padding: 7px;
-    border-radius: 20px;
+    padding: 6px;
+    border-radius: 999px;
     background: var(--glass-bg);
     border: 1px solid var(--glass-border);
     box-shadow: var(--glass-shadow), inset 0 1px 0 rgba(255, 255, 255, 0.06);
@@ -1109,22 +1146,19 @@ img, svg { display: block; }
     transform: translateY(24px);
     transition: opacity .3s ease, transform .45s cubic-bezier(.2, .8, .2, 1), visibility 0s linear .45s;
   }
-  .action-bar .btn { height: 46px; padding: 0 16px; font-size: 14.5px; }
-  .action-bar .btn--orange { flex: 1; }
-  .action-bar .btn--round { width: 46px; padding: 0; }
+  .action-bar .btn--primary { flex: 1; }
 }
 
-/* Phones only: logo without the "Heating & Air · Dallas, TX" line */
-@media (max-width: 767px) {
-  .brand__sub { display: none; }
-}
-
-/* Short phones (e.g. 375×667): zoom out a little so the number clears the headline */
+/* Short phones (e.g. 375×667): a tighter bottom stack, and a zoom that keeps the photo frame
+   tall enough to lift his boots above it while the number still clears the logo */
 @media (max-width: 767px) and (max-height: 720px) {
   .hero__stage {
-    --fw: max(100cqw, 100cqh * 0.5622, min(100cqh * 0.8, 100cqw * 2.14));
-    --hero-floor: 118px;
+    --fw: max(100cqw, 100cqh * 0.5622, min(100cqh * 0.87, 100cqw * 2.14));
+    --hero-floor: 214px;
   }
+  .hero__trust { margin-bottom: 12px; }
+  .hero__kicker { font-size: 34px; }
+  .hero__ctas { margin-top: 16px; }
 }
 
 /* ---------- Keyframes ---------- */

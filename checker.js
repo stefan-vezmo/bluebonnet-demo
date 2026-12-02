@@ -26,14 +26,15 @@
     checkCircle: '<circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/>',
     power:    '<path d="M12 2v10"/><path d="M18.4 6.6a9 9 0 1 1-12.77.04"/>',
     tag:      '<path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z"/><circle cx="7.5" cy="7.5" r=".5" fill="currentColor"/>',
+    arrowRight: '<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>',
     calendar: '<path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/><path d="m9 16 2 2 4-4"/>',
     phone:    '<path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>',
     alert:    '<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/>',
     chevron:  '<path d="m6 9 6 6 6-6"/>',
     restart:  '<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>'
   };
-  const icon = (name, size = 20) =>
-    `<svg class="i" viewBox="0 0 24 24" width="${size}" height="${size}" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${ICON[name]}</svg>`;
+  const icon = (name, size = 20, cls = 'i') =>
+    `<svg class="${cls}" viewBox="0 0 24 24" width="${size}" height="${size}" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${ICON[name]}</svg>`;
   // symptom icons are defined once, in the cards' markup
   const symIcon = (key) => cards.find((c) => c.dataset.symptom === key).querySelector('svg').outerHTML;
 
@@ -395,8 +396,8 @@
           <div class="pc-ticket__side">
             <p class="pc-price">${icon('tag')}<span><strong>Diagnostic visit $89</strong>, credited to your repair.</span></p>
             <div class="pc-actions">
-              <a class="btn btn--orange" href="#booking" data-pc-book>${icon('calendar')}Book a technician</a>
-              <a class="btn btn--glass" href="tel:+12145550187">${icon('phone', 18)}Call (214) 555-0187</a>
+              <a class="btn btn--primary" href="#booking" data-pc-book>Book a technician${icon('arrowRight', 18, 'btn__arrow')}</a>
+              <a class="btn btn--outline" href="tel:+12145550187">${icon('phone', 18)}Call (214) 555-0187</a>
             </div>
             <ul class="pc-answers" aria-label="Your answers">
               ${sym.questions.map((q) => `<li>${q.short}: <b>${state.answers[q.id].label}</b></li>`).join('')}
