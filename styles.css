@@ -578,6 +578,11 @@ img, svg { display: block; }
   .action-bar .btn--round { width: 46px; padding: 0; }
 }
 
+/* Phones only: logo without the "Heating & Air · Dallas, TX" line */
+@media (max-width: 767px) {
+  .brand__sub { display: none; }
+}
+
 /* ---------- Keyframes ---------- */
 @keyframes rise {
   from { opacity: 0; translate: 0 18px; }
