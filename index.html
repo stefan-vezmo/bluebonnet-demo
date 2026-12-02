@@ -47,7 +47,7 @@
       </a>
 
       <nav class="nav" aria-label="Main">
-        <a href="#checker">Services</a>
+        <a href="#services">Services</a>
         <a href="#how-it-works">How it works</a>
         <a href="#reviews">Reviews</a>
       </nav>
@@ -163,7 +163,7 @@
     <!-- ============ SECTION 2: PROBLEM CHECKER ============
          Symptom → 2–3 quick questions → result. Driven by checker.js;
          the result is saved to window.Bluebonnet.checker + sessionStorage for the booking step. -->
-    <section class="checker" id="checker" aria-labelledby="checker-title" data-tone="neutral">
+    <section class="checker" id="services" aria-labelledby="checker-title" data-tone="neutral">
       <div class="checker__glow checker__glow--neutral" aria-hidden="true"></div>
       <div class="checker__glow checker__glow--warm" aria-hidden="true"></div>
       <div class="checker__glow checker__glow--cool" aria-hidden="true"></div>
@@ -257,7 +257,66 @@
     </section>
 
     <!-- Booking (next section) — placeholder target for "Book a technician" -->
-    <!-- ============ SECTION 3: BOOKING ============
+    <!-- ============ SECTION 3: HOW IT WORKS (navy) ============ -->
+    <section class="how" id="how-it-works" aria-labelledby="how-title">
+      <div class="how__inner">
+        <p class="eyebrow eyebrow--dark">How it works</p>
+        <h2 class="how__heading" id="how-title">Fixed in three steps.</h2>
+        <ol class="how__steps" role="list" data-reveal>
+            <li class="how__step">
+              <span class="how__num" aria-hidden="true">01</span>
+              <h3 class="how__title"><span class="sr-only">Step 1: </span>Tell us what’s wrong</h3>
+              <p class="how__text">Use the problem checker or just call. We’ll tell you how urgent it is.</p>
+            </li>
+            <li class="how__step">
+              <span class="how__num" aria-hidden="true">02</span>
+              <h3 class="how__title"><span class="sr-only">Step 2: </span>Pick a time</h3>
+              <p class="how__text">Choose a 2-hour window. Emergencies get a same-day slot.</p>
+            </li>
+            <li class="how__step">
+              <span class="how__num" aria-hidden="true">03</span>
+              <h3 class="how__title"><span class="sr-only">Step 3: </span>We fix it</h3>
+              <p class="how__text">Upfront price before any work starts. The $89 visit is credited to your repair.</p>
+            </li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- ============ SECTION 4: REVIEWS (light) ============
+         SAMPLE reviews for the demo: the "Sample reviews – demo site." line must stay. -->
+    <section class="reviews" id="reviews" aria-labelledby="reviews-title">
+      <div class="reviews__inner">
+        <p class="eyebrow">Reviews</p>
+        <h2 class="reviews__score" id="reviews-title">4.9<span class="reviews__star" aria-hidden="true">★</span><span class="sr-only"> out of 5</span></h2>
+        <p class="reviews__from">from 380+ Dallas homeowners</p>
+        <ul class="reviews__list" role="list">
+            <li class="review">
+              <figure>
+                <div class="review__stars" role="img" aria-label="5 out of 5 stars"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z"/></svg><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z"/></svg><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z"/></svg><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z"/></svg><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z"/></svg></div>
+                <blockquote class="review__quote"><p>Our AC quit on a 102° afternoon and the technician was here by 3. He showed me the burnt-out capacitor before replacing it, and the price matched what he quoted at the door.</p></blockquote>
+                <figcaption class="review__who"><strong>Maria</strong> · Lake Highlands</figcaption>
+              </figure>
+            </li>
+            <li class="review">
+              <figure>
+                <div class="review__stars" role="img" aria-label="5 out of 5 stars"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z"/></svg><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z"/></svg><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z"/></svg><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z"/></svg><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z"/></svg></div>
+                <blockquote class="review__quote"><p>The furnace died the night before a freeze. They came the same morning, gave me the price upfront, and the heat was back on before lunch.</p></blockquote>
+                <figcaption class="review__who"><strong>James</strong> · Oak Cliff</figcaption>
+              </figure>
+            </li>
+            <li class="review">
+              <figure>
+                <div class="review__stars" role="img" aria-label="5 out of 5 stars"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z"/></svg><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z"/></svg><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z"/></svg><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z"/></svg><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z"/></svg></div>
+                <blockquote class="review__quote"><p>The checker said “soon”, so I booked a window two days out and they arrived right at the start of it. He explained why our drain line kept clogging and how to keep it clear.</p></blockquote>
+                <figcaption class="review__who"><strong>Priya</strong> · Preston Hollow</figcaption>
+              </figure>
+            </li>
+        </ul>
+        <p class="reviews__note">Sample reviews – demo site.</p>
+      </div>
+    </section>
+
+    <!-- ============ SECTION 5: BOOKING ============
          3 steps (when → where → who), driven by booking.js; POSTs to /api/book (Vercel).
          Picks up the Problem checker result from window.Bluebonnet.checker / sessionStorage. -->
     <section class="booking" id="booking" aria-labelledby="booking-title" tabindex="-1">
@@ -274,7 +333,7 @@
               <div class="bk-chip" data-bk-chip hidden>
                 <span class="bk-chip__label">Your problem</span>
                 <span class="bk-chip__value"><span data-bk-chip-symptom></span><span class="bk-badge" data-bk-chip-badge></span></span>
-                <a class="bk-chip__change" href="#checker" data-bk-change>Change</a>
+                <a class="bk-chip__change" href="#services" data-bk-change>Change</a>
               </div>
               <div class="bk-field" data-bk-select-wrap hidden>
                 <label class="bk-label" for="bk-symptom">What’s the problem?</label>
@@ -303,6 +362,7 @@
               <h3 class="bk-step__title" tabindex="-1">When should we come?</h3>
               <p class="bk-step__hint" data-bk-slot-hint>Arrival windows are 2 hours. Pick the one that suits you.</p>
               <div class="bk-days" data-bk-days></div>
+              <p class="bk-note" data-bk-slot-note role="status" hidden>For emergencies we recommend a slot today, or call <a href="tel:+12145550187">(214) 555-0187</a> for the fastest help.</p>
               <p class="bk-error" id="bk-slot-err" hidden></p>
               <div class="bk-actions">
                 <button type="button" class="btn btn--primary" data-bk-next>Continue<svg class="btn__arrow" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></button>
@@ -337,15 +397,10 @@
             <div class="bk-step" data-bk-step="3" hidden>
               <h3 class="bk-step__title" tabindex="-1">Who should we call?</h3>
               <div class="bk-grid bk-grid--2">
-                <div class="bk-field">
-                  <label class="bk-label" for="bk-first">First name</label>
-                  <input class="bk-input" id="bk-first" name="firstName" type="text" autocomplete="given-name" maxlength="60" aria-describedby="bk-first-err">
-                  <p class="bk-error" id="bk-first-err" hidden></p>
-                </div>
-                <div class="bk-field">
-                  <label class="bk-label" for="bk-last">Last name</label>
-                  <input class="bk-input" id="bk-last" name="lastName" type="text" autocomplete="family-name" maxlength="60" aria-describedby="bk-last-err">
-                  <p class="bk-error" id="bk-last-err" hidden></p>
+                <div class="bk-field bk-field--full">
+                  <label class="bk-label" for="bk-name">Full name</label>
+                  <input class="bk-input" id="bk-name" name="name" type="text" autocomplete="name" maxlength="100" aria-describedby="bk-name-err">
+                  <p class="bk-error" id="bk-name-err" hidden></p>
                 </div>
                 <div class="bk-field">
                   <label class="bk-label" for="bk-phone">Mobile</label>
@@ -392,6 +447,27 @@
     </section>
   </main>
 
+  <!-- ============ FOOTER (deep navy) ============ -->
+  <footer class="site-footer" id="contact">
+    <div class="site-footer__inner">
+      <div class="site-footer__brand">
+        <a class="brand" href="#top" aria-label="Bluebonnet Heating &amp; Air, back to top"><span class="brand__name">Bluebonnet</span></a>
+        <p>Heating, cooling and heat pump repair. Serving Dallas and nearby.</p>
+      </div>
+      <div class="site-footer__contact">
+        <a class="site-footer__phone" href="tel:+12145550187"><svg class="i" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>(214) 555-0187</a>
+        <p class="site-footer__hours">Mon–Sat 7am–8pm · Emergencies 24/7</p>
+      </div>
+      <div class="site-footer__cta">
+        <a class="btn btn--primary" href="#booking">Book a repair<svg class="btn__arrow" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></a>
+      </div>
+    </div>
+    <div class="site-footer__bottom">
+      <p>© 2026 Bluebonnet Heating &amp; Air (demo)</p>
+      <p><a href="https://www.upwork.com/freelancers/~017030e785d6df20cd" target="_blank" rel="noopener">Demo project by Vezmo</a></p>
+    </div>
+  </footer>
+
   <!-- Mobile floating action bar (appears once the hero "Book a repair" has scrolled away) -->
   <div class="action-bar" role="region" aria-label="Quick actions">
     <a class="btn btn--glass btn--icon" href="tel:+12145550187" aria-label="Call (214) 555-0187"><svg class="i" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg></a>
@@ -403,5 +479,6 @@
   <script src="main.js"></script>
   <script src="checker.js"></script>
   <script src="booking.js"></script>
+  <script src="sections.js"></script>
 </body>
 </html>

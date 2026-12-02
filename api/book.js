@@ -326,14 +326,12 @@ export default async function handler(req, res) {
   else if (!CONFIG.serviceZips.has(zip)) errors.push(`Sorry, we don’t cover that area yet. Call us at ${PHONE} and we’ll recommend someone.`);
 
   // ---- contact
-  const firstName = clean(data.firstName, 60);
-  const lastName = clean(data.lastName, 60);
+  const name = clean(data.name, 100);
   const phone = usPhone(data.phone);
   const email = clean(data.email, 120);
   const notes = cleanMultiline(data.notes, 1000);
   const consent = data.consent === true;
-  if (!firstName) errors.push("Please enter your first name.");
-  if (!lastName) errors.push("Please enter your last name.");
+  if (name.length < 2) errors.push("Please enter your full name.");
   if (!phone) errors.push("Please enter a valid US mobile number.");
   if (email && !isEmail(email)) errors.push("Please check the email address.");
 
@@ -355,7 +353,7 @@ export default async function handler(req, res) {
     answers,
     slotLabel: slot.label,
     street, zip,
-    name: `${firstName} ${lastName}`,
+    name,
     phone, email, notes, consent,
     tracking: {
       pageUrl: clean(tr.pageUrl, 500),

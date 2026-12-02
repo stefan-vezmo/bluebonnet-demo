@@ -26,6 +26,10 @@
   --font-head: "Plus Jakarta Sans", system-ui, sans-serif;
   --font-body: "Inter", system-ui, sans-serif;
 
+  /* soft hand-offs between dark and light sections (smootherstep stops; size with background-size) */
+  --grad-paper-navy: linear-gradient(180deg, #F6F3EE 0%, #F4F1EC 10%, #E8E6E2 20%, #D0CFCD 30%, #ABADAF 40%, #80848A 50%, #565C65 60%, #313A47 70%, #192332 80%, #0D1828 90%, #0B1626 100%);
+  --grad-navy-paper: linear-gradient(180deg, #0B1626 0%, #0D1828 10%, #192332 20%, #313A47 30%, #565C65 40%, #80848A 50%, #ABADAF 60%, #D0CFCD 70%, #E8E6E2 80%, #F4F1EC 90%, #F6F3EE 100%);
+
   /* giant number: same see-through look on every screen size */
   --num-opacity: .7;
 
@@ -980,7 +984,162 @@ img, svg { display: block; }
 }
 
 /* =========================================================
-   SECTION 3 — BOOKING (navy, white form card)
+   SECTION 3 — HOW IT WORKS (navy)
+   ========================================================= */
+.how {
+  --fade: 160px;
+  position: relative;
+  padding: calc(var(--fade) + 64px) 24px 112px;
+  background: var(--grad-paper-navy) 0 0 / 100% var(--fade) no-repeat, var(--navy);
+  color: var(--text);
+}
+.how__inner { max-width: 1040px; margin: 0 auto; }
+.eyebrow--dark { color: var(--muted); }
+.how__heading, .reviews__score {
+  margin: 24px 0 0;
+  font-family: var(--font-head);
+  font-weight: 800;
+  letter-spacing: -0.04em;
+}
+.how__heading { font-size: clamp(34px, 1rem + 3.2vw, 56px); line-height: 1.04; color: var(--text); }
+.how__steps {
+  list-style: none;
+  margin: 64px 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 48px;
+}
+.how__step { padding-top: 24px; border-top: 1px solid rgba(255, 255, 255, .12); }
+.how__num {                       /* giant-number style: very bold, see-through, hot → cool like the hero */
+  display: block;
+  font-family: var(--font-head);
+  font-weight: 800;
+  font-size: 96px;
+  line-height: .9;
+  letter-spacing: -0.05em;
+  opacity: var(--num-opacity);
+}
+.how__step:nth-child(1) .how__num { color: var(--orange); }
+.how__step:nth-child(2) .how__num { color: #F3E7DD; }
+.how__step:nth-child(3) .how__num { color: var(--ice); }
+.how__title { margin: 24px 0 0; font-family: var(--font-head); font-weight: 700; font-size: 22px; line-height: 1.3; letter-spacing: -0.02em; color: var(--text); }
+.how__text { margin: 8px 0 0; max-width: 320px; font-size: 16px; line-height: 1.6; color: var(--muted); }
+/* subtle reveal on first view (class set by sections.js only when motion is allowed) */
+.how__steps.is-pending .how__step { opacity: 0; transform: translateY(16px); }
+.how__steps.is-in .how__step { transition: opacity .6s ease, transform .6s cubic-bezier(.2, .7, .2, 1); }
+.how__steps.is-in .how__step:nth-child(2) { transition-delay: .1s; }
+.how__steps.is-in .how__step:nth-child(3) { transition-delay: .2s; }
+
+/* =========================================================
+   SECTION 4 — REVIEWS (light)  ·  SAMPLE reviews for the demo
+   ========================================================= */
+.reviews {
+  --fade: 160px;
+  --ink: #0B1626;
+  --body: #4A5568;
+  --soft: #5F6B7A;
+  position: relative;
+  padding: calc(var(--fade) + 64px) 24px 128px;
+  background: var(--grad-navy-paper) 0 0 / 100% var(--fade) no-repeat, #F6F3EE;
+  color: var(--body);
+}
+.reviews__inner { max-width: 1040px; margin: 0 auto; }
+.reviews__score { display: flex; align-items: baseline; gap: 12px; font-size: clamp(72px, 2rem + 5vw, 112px); line-height: 1; color: var(--ink); }
+.reviews__star { color: #F2A93B; font-size: .55em; }
+.reviews__from { margin: 8px 0 0; font-size: 19px; color: var(--body); }
+.reviews__list {
+  list-style: none;
+  margin: 56px 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+}
+.review figure {
+  height: 100%;
+  margin: 0;
+  display: flex; flex-direction: column;
+  padding: 32px;
+  border-radius: 20px;
+  background: #FFFFFF;
+  box-shadow: 0 1px 2px rgba(11, 22, 38, .05), 0 16px 32px -16px rgba(11, 22, 38, .12);
+}
+.review__stars { display: flex; gap: 4px; color: #F2A93B; }
+.review__quote { flex: 1; margin: 16px 0 0; }
+.review__quote p { margin: 0; font-size: 17px; line-height: 1.6; color: var(--ink); }
+.review__who { margin-top: 24px; font-size: 14px; color: var(--soft); }
+.review__who strong { font-family: var(--font-head); font-weight: 700; color: var(--ink); }
+.reviews__note { margin: 24px 0 0; font-size: 13px; color: var(--soft); }
+
+/* =========================================================
+   FOOTER (deep navy)
+   ========================================================= */
+.site-footer {
+  padding: 112px 24px 32px;
+  background: linear-gradient(180deg, #0B1626 0, #070E19 96px) no-repeat, #070E19;
+  color: var(--muted);
+}
+.site-footer__inner {
+  max-width: 1040px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 48px;
+}
+.site-footer__brand p { margin: 16px 0 0; max-width: 360px; font-size: 15px; line-height: 1.6; color: var(--muted); }
+.site-footer__phone { display: inline-flex; align-items: center; gap: 8px; font-family: var(--font-head); font-weight: 700; font-size: 20px; letter-spacing: -0.01em; color: var(--text); }
+.site-footer__phone .i { color: var(--orange); }
+.site-footer__phone:hover { color: #FFFFFF; }
+.site-footer__hours { margin: 8px 0 0; font-size: 14px; color: var(--faint); }
+.site-footer__bottom {
+  max-width: 1040px;
+  margin: 64px auto 0;
+  padding-top: 24px;
+  border-top: 1px solid rgba(255, 255, 255, .08);
+  display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px;
+  font-size: 13px;
+  color: var(--faint);
+}
+.site-footer__bottom p { margin: 0; }
+.site-footer__bottom a { color: var(--muted); text-decoration: underline; text-underline-offset: 3px; text-decoration-color: rgba(226, 234, 244, .3); }
+.site-footer__bottom a:hover { color: var(--text); text-decoration-color: currentColor; }
+
+/* ---------- Phones: how it works, reviews, footer ---------- */
+@media (max-width: 767px) {
+  .how { --fade: 120px; padding: calc(var(--fade) + 40px) 24px 88px; }
+  .how__steps { grid-template-columns: 1fr; gap: 40px; margin-top: 40px; }
+  .how__num { font-size: 72px; }
+  .how__title { margin-top: 16px; }
+
+  .reviews { --fade: 120px; padding: calc(var(--fade) + 40px) 24px 96px; }
+  .reviews__from { font-size: 17px; }
+  /* one swipeable row with snap */
+  .reviews__list {
+    display: flex;
+    gap: 16px;
+    margin: 40px -24px 0;
+    padding: 8px 24px 24px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: 24px;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  .reviews__list::-webkit-scrollbar { display: none; }
+  .review { flex: 0 0 86%; scroll-snap-align: start; }
+  .review figure { padding: 24px; }
+  .reviews__note { margin-top: 8px; }
+
+  .site-footer { padding: 96px 24px 32px; text-align: center; }
+  .site-footer__inner { grid-template-columns: 1fr; justify-items: center; gap: 32px; }
+  .site-footer__brand p { margin-left: auto; margin-right: auto; }
+  .site-footer__bottom { flex-direction: column; align-items: center; margin-top: 48px; }
+}
+
+/* =========================================================
+   SECTION 5 — BOOKING (navy, white form card)
    ========================================================= */
 .booking {
   --ink: #0B1626;
@@ -993,20 +1152,8 @@ img, svg { display: block; }
   position: relative;
   padding: calc(var(--fade) + 48px) 24px 128px;
   scroll-margin-top: 0;
-  /* soft hand-off from the light Problem checker above (smootherstep stops) */
-  background: linear-gradient(180deg,
-    #F6F3EE 0px,
-    #F4F1EC 16px,
-    #E8E6E2 32px,
-    #D0CFCD 48px,
-    #ABADAF 64px,
-    #80848A 80px,
-    #565C65 96px,
-    #313A47 112px,
-    #192332 128px,
-    #0D1828 144px,
-    #0B1626 160px) no-repeat,
-    #0B1626;
+  /* soft hand-off from the light Reviews section above */
+  background: var(--grad-paper-navy) 0 0 / 100% var(--fade) no-repeat, #0B1626;
 }
 .booking:focus { outline: none; }
 .booking [hidden] { display: none !important; }   /* hidden always wins over component display rules */
@@ -1099,6 +1246,14 @@ img, svg { display: block; }
 .bk-grid--address { grid-template-columns: minmax(0, 1fr) 160px; }
 .bk-field { display: flex; flex-direction: column; gap: 8px; }
 .bk-step > .bk-field { margin-top: 16px; }
+.bk-field--full { grid-column: 1 / -1; }
+.bk-note {
+  margin: 16px 0 0; padding: 12px 16px;
+  border-radius: 14px;
+  background: #FDF0E8;
+  font-size: 14px; line-height: 1.5; color: var(--ink);
+}
+.bk-note a { font-weight: 600; color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
 .bk-label { font-family: var(--font-head); font-weight: 600; font-size: 14px; color: var(--ink); }
 .bk-optional { font-family: var(--font-body); font-weight: 400; color: var(--soft); }
 .bk-input {
@@ -1416,7 +1571,8 @@ img, svg { display: block; }
   }
   /* Steps aside while the checker's result buttons or the booking section are on screen */
   .action-bar.is-visible.is-yielding,
-  .action-bar.is-visible.is-booking {
+  .action-bar.is-visible.is-booking,
+  .action-bar.is-visible.is-footer {
     opacity: 0;
     visibility: hidden;
     transform: translateY(24px);

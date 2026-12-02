@@ -69,6 +69,7 @@
   const select    = form.querySelector('#bk-symptom');
   const daysEl    = form.querySelector('[data-bk-days]');
   const slotHint  = form.querySelector('[data-bk-slot-hint]');
+  const slotNote  = form.querySelector('[data-bk-slot-note]');
   const steps     = [...form.querySelectorAll('[data-bk-step]')];
   const backBtn   = form.querySelector('[data-bk-back]');
   const countEl   = form.querySelector('[data-bk-count]');
@@ -128,7 +129,7 @@
 
   form.querySelector('[data-bk-change]').addEventListener('click', (e) => {
     e.preventDefault();
-    const target = document.getElementById('checker');
+    const target = document.getElementById('services');
     scrollToEl(target);
   });
   select.addEventListener('change', () => { clearError(select); renderSlots(); });
@@ -180,7 +181,18 @@
           ? 'Emergency: the fastest window today is marked. Calling is quickest of all: <a href="' + CONFIG.tel + '">' + CONFIG.phone + '</a>.'
           : 'Emergency: no windows left today. Please call <a href="' + CONFIG.tel + '">' + CONFIG.phone + '</a> and we’ll get someone out.')
       : 'Arrival windows are 2 hours. Pick the one that suits you.';
-    daysEl.querySelectorAll('input[name="slot"]').forEach((r) => r.addEventListener('change', () => hideError('bk-slot-err')));
+    daysEl.querySelectorAll('input[name="slot"]').forEach((r) => r.addEventListener('change', () => {
+      hideError('bk-slot-err');
+      updateSlotNote();
+    }));
+    updateSlotNote();
+  }
+
+  // Emergency + a window that isn't today: a gentle nudge (never blocks)
+  function updateSlotNote() {
+    const picked = form.querySelector('input[name="slot"]:checked');
+    const today = isoOf(dayUTC(dallasNow(), 0));
+    slotNote.hidden = !(problem().urgency === 'emergency' && picked && picked.value.slice(0, 10) !== today);
   }
 
   /* ---------- Step 2: service area ---------- */
@@ -238,9 +250,8 @@
       else if (!inArea(zipEl.value)) { areaMsg.hidden = false; bad.push(zipEl); }
     }
     if (n === 3) {
-      const first = f('firstName'), last = f('lastName'), phone = f('phone'), email = f('email');
-      if (!first.value.trim()) { showError(first, 'Please enter your first name.'); bad.push(first); }
-      if (!last.value.trim()) { showError(last, 'Please enter your last name.'); bad.push(last); }
+      const name = f('name'), phone = f('phone'), email = f('email');
+      if (name.value.trim().length < 2) { showError(name, 'Please enter your full name.'); bad.push(name); }
       if (!usPhone(phone.value)) { showError(phone, 'Please enter a US mobile number, e.g. (214) 555-0123.'); bad.push(phone); }
       if (email.value.trim() && !isEmail(email.value.trim())) { showError(email, 'That email doesn’t look right. You can also leave it empty.'); bad.push(email); }
     }
@@ -346,8 +357,7 @@
       slot: slot ? slot.value : '',
       street: f('street').value.trim(),
       zip: zipEl.value.trim(),
-      firstName: f('firstName').value.trim(),
-      lastName: f('lastName').value.trim(),
+      name: f('name').value.trim(),
       phone: f('phone').value.trim(),
       email: f('email').value.trim(),
       notes: f('notes').value.trim(),
