@@ -8,7 +8,7 @@
 
   /* Fallback if GSAP fails to load: plain scroll listener + IntersectionObserver */
   if (!window.gsap || !window.ScrollTrigger) {
-    const onScroll = () => setPill(window.scrollY > 80);
+    const onScroll = () => setPill(window.scrollY > 80);   // no pinned story here
     window.addEventListener('scroll', onScroll, { passive: true });
     onScroll();
     if (heroBook && 'IntersectionObserver' in window) {
@@ -164,6 +164,7 @@
     if (reduce) {
       // No motion: final 72° state — no haze, no push, no rolling
       buildStory({ motion: false }).progress(1, false); // false = run onUpdate so the odometer lands on 72
+      ScrollTrigger.create({ start: 80, end: '+=100000', onToggle: (self) => setPill(self.isActive) });
       return;
     }
 
@@ -171,7 +172,7 @@
     const tl = buildStory({ motion: true });
     setOdometer(FROM);
 
-    ScrollTrigger.create({
+    const story = ScrollTrigger.create({
       trigger: hero,
       start: 'top top',
       end: compact ? '+=200%' : '+=250%',
@@ -182,14 +183,17 @@
       invalidateOnRefresh: true
     });
 
-    return () => haze.disable();
-  });
+    /* Header: transparent for the whole pinned 86° → 72° story (never a block over the number);
+       it turns into the floating glass pill the moment the pin releases, i.e. when the hero has
+       finished and starts moving up to reveal the light Problem checker section. */
+    ScrollTrigger.create({
+      start: () => story.end,
+      end: '+=100000',                 // never reached → stays a pill down to the very bottom
+      refreshPriority: -1,             // computed after the pin
+      onToggle: (self) => setPill(self.isActive)
+    });
 
-  /* ---------- Header: transparent → floating glass pill after ~80px ---------- */
-  ScrollTrigger.create({
-    start: 80,
-    end: '+=100000',                 // never reached → stays active down to the very bottom of the page
-    onToggle: (self) => setPill(self.isActive)
+    return () => haze.disable();
   });
 
   /* ---------- Mobile action bar: only once the hero "Book a repair" has scrolled out ----------
