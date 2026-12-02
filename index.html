@@ -48,7 +48,7 @@
       </a>
 
       <nav class="nav" aria-label="Main">
-        <a href="#services">Services</a>
+        <a href="#checker">Services</a>
         <a href="#how-it-works">How it works</a>
         <a href="#reviews">Reviews</a>
       </nav>
@@ -115,6 +115,9 @@
         <div class="hero__tint hero__tint--warm" aria-hidden="true"></div>
         <div class="hero__tint hero__tint--cool" aria-hidden="true"></div>
 
+        <!-- bottom of the photo dissolves into the light Problem checker section -->
+        <div class="hero__fade" aria-hidden="true"></div>
+
         <div class="hero__content">
           <p class="hero__kicker swap" aria-live="off">
             <span class="swap__a"><i class="dot dot--warm"></i><span class="hero__q">AC quit on you?</span><span class="hero__fix">Fixed today.</span></span>
@@ -139,19 +142,18 @@
           </ul>
         </div>
 
-      </div>
-    </section>
-
-    <!-- Section after the hero: trust strip on top, otherwise empty so the scroll can finish -->
-    <section class="after-hero" id="services" aria-label="Why Bluebonnet">
-      <div class="trust-strip">
-        <p class="trust">
-          <span><strong>4.9 <span class="star" aria-hidden="true">★</span></strong><span class="sr-only"> stars</span> from 380+ Dallas homeowners</span>
-          <span class="sep" aria-hidden="true">·</span>
-          <span>Licensed &amp; insured</span>
-          <span class="sep" aria-hidden="true">·</span>
-          <span>Same-day service</span>
+        <!-- Trust badge on the grass (under the button on phones) -->
+        <p class="trust-pill">
+          <i class="trust-pill__dot" aria-hidden="true"></i>
+          <span class="trust-pill__text">
+            <span><strong>4.9 <span class="star" aria-hidden="true">★</span></strong><span class="sr-only"> stars</span> from 380+ Dallas homeowners</span>
+            <span class="trust-pill__sep" aria-hidden="true">·</span>
+            <span>Licensed &amp; insured</span>
+            <span class="trust-pill__sep" aria-hidden="true">·</span>
+            <span>Same-day service</span>
+          </span>
         </p>
+
       </div>
     </section>
 

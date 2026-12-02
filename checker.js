@@ -29,6 +29,7 @@
     calendar: '<path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/><path d="m9 16 2 2 4-4"/>',
     phone:    '<path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>',
     alert:    '<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/>',
+    chevron:  '<path d="m6 9 6 6 6-6"/>',
     restart:  '<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>'
   };
   const icon = (name, size = 20) =>
@@ -68,9 +69,9 @@
       ],
       diagnose: (a) => ({
         cause: {
-          no:     'The outdoor unit isn’t starting. Most often that’s a tripped breaker, a failed capacitor or a worn contactor, all quick repairs for a technician.',
-          yes:    'The system runs but doesn’t cool. The usual causes are a clogged filter, a frozen indoor coil, or low refrigerant from a small leak.',
-          unsure: 'Most no-cooling calls come down to a failed capacitor in the outdoor unit, a clogged filter that has frozen the coil, or low refrigerant.'
+          no:     'The outdoor unit isn’t starting, most often a tripped breaker or a failed capacitor.',
+          yes:    'It runs but doesn’t cool: usually a clogged filter, a frozen coil or low refrigerant.',
+          unsure: 'Usually a failed capacitor, a clogged filter freezing the coil, or low refrigerant.'
         }[a.outdoorRunning],
         tryFirst: [TRY.coolSetting, TRY.breaker, TRY.filter]
       })
@@ -86,9 +87,9 @@
       ],
       diagnose: (a) => ({
         cause: {
-          no:     'The system isn’t starting at all. That usually points to power or controls: a tripped breaker, a blown control fuse, or a safety switch that has shut it down.',
-          yes:    'It starts but doesn’t make heat. On a furnace that’s often a dirty flame sensor or a worn igniter; on a heat pump, low refrigerant or a stuck defrost cycle.',
-          unsure: 'Most no-heat calls come down to a dirty flame sensor or worn igniter on a furnace, a clogged filter that trips a safety switch, or a power problem.'
+          no:     'It isn’t starting at all: usually a tripped breaker, blown fuse or safety switch.',
+          yes:    'It runs but won’t heat: often a dirty flame sensor, igniter or low refrigerant.',
+          unsure: 'Usually a dirty flame sensor or igniter, a clogged filter, or a power problem.'
         }[a.makingSound],
         tryFirst: [TRY.heatSetting, TRY.breaker, TRY.filter]
       })
@@ -107,10 +108,10 @@
         const w = { indoor: ' in the indoor unit', outdoor: ' in the outdoor unit', unsure: '' }[a.where];
         return {
           cause: {
-            banging:   `Something is loose or broken${w}: often a fan or blower blade, a motor mount or a panel. Best looked at before it damages other parts.`,
-            squealing: `Usually a worn motor bearing or a slipping belt${w}. Motors often squeal for a while before they fail.`,
-            buzzing:   `Usually an electrical part struggling to start${w}, most often a weak capacitor or a worn contactor. A quick fix when it’s caught early.`,
-            clicking:  `A relay or starting part${w} is trying to start the system and not quite managing. Common, and usually a straightforward repair.`
+            banging:   `A loose or broken part${w}, often a fan blade or a motor mount.`,
+            squealing: `Usually a worn motor bearing or a slipping belt${w}.`,
+            buzzing:   `A weak capacitor or worn contactor${w}, struggling to start.`,
+            clicking:  `A relay or starting part${w} that keeps failing to start the system.`
           }[a.kind],
           tryFirst: []
         };
@@ -127,9 +128,9 @@
       ],
       diagnose: (a) => ({
         cause: {
-          indoor:  'Most likely the condensate drain line is clogged, so water backs up and overflows the drain pan. Very common in Dallas summers, and usually quick to clear.',
-          ceiling: 'Probably a clogged condensate line or an overflowing drain pan under the unit in your attic, dripping through the ceiling.',
-          outdoor: 'A little water around the outdoor unit can be normal on humid days or when a heat pump defrosts. A steady puddle or ice on the pipes can point to a refrigerant problem.'
+          indoor:  'Most likely a clogged condensate drain, so the drain pan overflows. Quick to clear.',
+          ceiling: 'Probably a clogged drain line or an overflowing drain pan in your attic.',
+          outdoor: 'A little water is normal; a steady puddle can mean a refrigerant problem.'
         }[a.where],
         // near (or maybe near) electrics: no DIY at all, only the safety note
         tryFirst: a.nearElectrical === 'no' && a.where !== 'outdoor' ? [TRY.filter] : []
@@ -144,10 +145,10 @@
       ],
       diagnose: (a) => ({
         cause: a.batteries === 'yes'
-          ? 'Most likely the batteries are flat. It’s the most common reason a thermostat screen goes blank.'
+          ? 'Most likely flat batteries, the most common reason a thermostat goes blank.'
           : a.powerOut === 'yes'
-            ? 'A power cut or surge has likely tripped the breaker that feeds your system, or blown the small fuse that powers the thermostat.'
-            : 'The thermostat has probably lost the low-voltage power it gets from the system, often from a tripped breaker, a blown control fuse, or a safety switch that shuts things off after a drain clog.',
+            ? 'A power cut has likely tripped the system’s breaker or blown its small control fuse.'
+            : 'Likely no power from the system: a tripped breaker, blown fuse or drain switch.',
         tryFirst: [...(a.batteries !== 'no' ? [TRY.batteries] : []), TRY.breaker]
       })
     },
@@ -162,10 +163,10 @@
       ],
       diagnose: (a) => ({
         cause: a.age === 'over10'
-          ? 'Older systems lose efficiency every year. Worn parts, dirty coils and slow refrigerant loss make them run longer for the same comfort. A check shows whether a tune-up is enough or a replacement would pay off.'
+          ? 'Older systems lose efficiency each year, so they run longer for the same comfort.'
           : a.maintenance !== 'recent'
-            ? 'Most likely the system is working harder than it should: dirty coils, a clogged filter or low refrigerant make it run longer for the same comfort. A tune-up usually brings it back.'
-            : 'With a newer, serviced system, a jump usually points to something specific, like a slow refrigerant leak, a failing part, or leaky ducts in the attic.',
+            ? 'Likely dirty coils, a clogged filter or low refrigerant making it work harder.'
+            : 'Newer system? Often a slow refrigerant leak, a failing part or leaky ducts.',
         tryFirst: [TRY.filter]
       })
     }
@@ -179,18 +180,18 @@
   };
   function urgencyFor(key, a) {
     if ((key === 'noCooling' || key === 'noHeat') && a.vulnerable === 'yes') {
-      return ['emergency', `Someone at home is vulnerable to the ${key === 'noCooling' ? 'heat' : 'cold'}, so we treat this as same-day.`];
+      return ['emergency', `Someone at home is vulnerable to the ${key === 'noCooling' ? 'heat' : 'cold'}, so it’s same-day.`];
     }
     if (key === 'noHeat' && a.below40 === 'yes') {
-      return ['emergency', 'It’s below 40°F outside, so a home without heat is a same-day job.'];
+      return ['emergency', 'Below 40°F outside, a home without heat is a same-day job.'];
     }
     if (key === 'water' && a.nearElectrical !== 'no') {   // "Not sure" is treated as a yes
       return ['emergency', a.nearElectrical === 'yes'
-        ? 'Water near electrical parts is a safety risk, so we treat this as same-day.'
-        : 'Water might be reaching electrical parts. Until someone has checked, we treat it as same-day.'];
+        ? 'Water near electrical parts is a safety risk, so it’s same-day.'
+        : 'Water may be near electrical parts, so it’s same-day.'];
     }
-    if (key === 'bill') return ['routine', 'Nothing urgent. Book a visit when it suits you, ideally before the summer peak.'];
-    return ['soon', 'Not dangerous right now, but best fixed this week before it gets worse.'];
+    if (key === 'bill') return ['routine', 'Nothing urgent. Book a visit when it suits you.'];
+    return ['soon', 'Not dangerous now, but best fixed this week.'];
   }
 
   /* ---------- State (shared with the booking section) ---------- */
@@ -372,44 +373,50 @@
 
   function renderResult() {
     const sym = SYMPTOMS[state.symptom];
+    const n = state.tryFirst.length;
     const el = html(`
       <div class="pc-step" data-pc-step="result">
         <article class="pc-ticket pc-ticket--${state.urgency}" aria-labelledby="pc-result-title">
-          <div class="pc-result__top">
-            <span class="badge badge--${state.urgency}"><span class="badge__dot" aria-hidden="true"></span>${state.urgencyLabel}</span>
-            <span class="pc-sym">${symIcon(state.symptom)}${sym.label}</span>
+          <div class="pc-ticket__main">
+            <div class="pc-result__top">
+              <span class="badge badge--${state.urgency}"><span class="badge__dot" aria-hidden="true"></span>${state.urgencyLabel}</span>
+              <span class="pc-sym">${symIcon(state.symptom)}${sym.label}</span>
+            </div>
+            <p class="pc-result__why">${state.urgencyReason}</p>
+            <h3 class="pc-result__label" id="pc-result-title" tabindex="-1">Likely cause</h3>
+            <p class="pc-result__cause">${state.cause}</p>
+            ${state.safetyNote ? `
+            <div class="pc-safety" role="note">
+              ${icon('power')}
+              <p><strong>Safety first.</strong> Switch the system off at the thermostat until a technician arrives.</p>
+            </div>` : ''}
           </div>
-          <p class="pc-result__why">${state.urgencyReason}</p>
 
-          <h3 class="pc-result__label" id="pc-result-title" tabindex="-1">Likely cause</h3>
-          <p class="pc-result__cause">${state.cause}</p>
-
-          ${state.tryFirst.length ? `
-          <div class="pc-try">
-            <p class="pc-try__head">${icon('checkCircle')}Try this first</p>
-            <ol>${state.tryFirst.map((t) => `<li><span>${t}</span></li>`).join('')}</ol>
-          </div>` : ''}
-
-          ${state.safetyNote ? `
-          <div class="pc-safety" role="note">
-            ${icon('power')}
-            <p><strong>Safety first.</strong> Switch the system off at the thermostat until a technician arrives.</p>
-          </div>` : ''}
-
-          <div class="pc-result__foot">
+          <div class="pc-ticket__side">
             <p class="pc-price">${icon('tag')}<span><strong>Diagnostic visit $89</strong>, credited to your repair.</span></p>
             <div class="pc-actions">
               <a class="btn btn--orange" href="#booking" data-pc-book>${icon('calendar')}Book a technician</a>
               <a class="btn btn--glass" href="tel:+12145550187">${icon('phone', 18)}Call (214) 555-0187</a>
             </div>
+            <ul class="pc-answers" aria-label="Your answers">
+              ${sym.questions.map((q) => `<li>${q.short}: <b>${state.answers[q.id].label}</b></li>`).join('')}
+              <li class="pc-answers__restart">
+                <button type="button" class="pc-restart" data-pc-restart>${icon('restart', 16)}Start over</button>
+              </li>
+            </ul>
           </div>
 
-          <ul class="pc-answers" aria-label="Your answers">
-            ${sym.questions.map((q) => `<li>${q.short}: <b>${state.answers[q.id].label}</b></li>`).join('')}
-            <li class="pc-answers__restart">
-              <button type="button" class="pc-restart" data-pc-restart>${icon('restart', 16)}Start over</button>
-            </li>
-          </ul>
+          ${n ? `
+          <div class="pc-checks">
+            <button type="button" class="pc-checks__toggle" aria-expanded="false" aria-controls="pc-checks-list">
+              ${icon('checkCircle')}<span>${n} quick check${n === 1 ? '' : 's'} before you book</span>${icon('chevron', 20)}
+            </button>
+            <div class="pc-checks__panel" id="pc-checks-list" data-open="false">
+              <div class="pc-checks__inner">
+                <ol>${state.tryFirst.map((t) => `<li><span>${t}</span></li>`).join('')}</ol>
+              </div>
+            </div>
+          </div>` : ''}
 
           <p class="pc-gas">${icon('alert', 16)}Smell gas? Leave the house and call your gas company or 911.</p>
         </article>
@@ -421,6 +428,14 @@
       booking.focus({ preventScroll: true });
     });
     el.querySelector('[data-pc-restart]').addEventListener('click', restart);
+
+    // "N quick checks before you book": collapsed by default, expands smoothly
+    const toggle = el.querySelector('.pc-checks__toggle');
+    if (toggle) toggle.addEventListener('click', () => {
+      const open = toggle.getAttribute('aria-expanded') !== 'true';
+      toggle.setAttribute('aria-expanded', String(open));
+      el.querySelector('.pc-checks__panel').dataset.open = String(open);
+    });
     return el;
   }
 
@@ -451,14 +466,27 @@
   });
 
   /* ---------- Phones: the floating booking pill steps aside while the result buttons are visible ---------- */
-  let io;
+  // plain scroll/resize check (rAF-throttled): works everywhere, including in-app browsers
+  let watchFn = null;
   function watchResultActions(stepEl) {
-    if (io) io.disconnect();
+    if (watchFn) {
+      window.removeEventListener('scroll', watchFn);
+      window.removeEventListener('resize', watchFn);
+      watchFn = null;
+    }
     if (bar) bar.classList.remove('is-yielding');
     const actions = stepEl.querySelector('.pc-actions');
-    if (!actions || !bar || !('IntersectionObserver' in window)) return;
-    io = new IntersectionObserver(([e]) => bar.classList.toggle('is-yielding', e.isIntersecting));
-    io.observe(actions);
+    if (!actions || !bar) return;
+    let ticking = false;
+    const check = () => {
+      ticking = false;
+      const r = actions.getBoundingClientRect();
+      bar.classList.toggle('is-yielding', r.bottom > 0 && r.top < window.innerHeight);
+    };
+    watchFn = () => { if (!ticking) { ticking = true; requestAnimationFrame(check); } };
+    window.addEventListener('scroll', watchFn, { passive: true });
+    window.addEventListener('resize', watchFn);
+    watchFn();
   }
 
   /* ---------- Rows stagger in the first time the list scrolls into view ---------- */
