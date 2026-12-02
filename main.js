@@ -59,7 +59,7 @@
   /* ---------- Heat haze (desktop only) ---------- */
   const turb = document.querySelector('#heat-haze feTurbulence');
   const disp = document.querySelector('#heat-haze feDisplacementMap');
-  const HAZE_MAX = 7;   // px of displacement at 86°F — reads as heat, not a glitch
+  const HAZE_MAX = 10;  // px of displacement at 86°F — clearly hot, still not a glitch
   const haze = {
     enabled: false,
     on: false,
