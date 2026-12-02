@@ -311,6 +311,15 @@
     goQuestion(0, 'fwd');
   }));
 
+  // Other parts of the page (footer "Services" links) can jump straight to a symptom.
+  // Uses the card's own click, so it behaves exactly like tapping that row (even mid-flow).
+  window.Bluebonnet.pickSymptom = (key) => {
+    const card = cards.find((c) => c.dataset.symptom === key);
+    if (!card || busy) return false;
+    card.click();
+    return true;
+  };
+
   /* ---------- Step 2: one question per screen ---------- */
   function goQuestion(i, dir) {
     view = { step: 'q', i };

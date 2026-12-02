@@ -111,10 +111,32 @@
         { autoAlpha: 1, duration: dur, ...extra.toIn }, at + dur * 0.4);
   };
 
+  /* ---------- One progress value → temperature, number colour, headline ----------
+     Everything the visitor reads (the odometer, its colour and the headline) is computed from the
+     timeline's playhead in one place, so the three can never disagree: not when scrolling back up,
+     not when flicking fast, not when the scrub catches up. t is in timeline units (0 → 10). */
+  const kickA = kicker.querySelector('.swap__a');
+  const kickB = kicker.querySelector('.swap__b');
+  const C_HOT = '#FF7A2F', C_MID = '#F3E7DD', C_COOL = '#5CC8FF';
+  const clamp01 = gsap.utils.clamp(0, 1);
+  function applyStory(t) {
+    const k = clamp01((t - 0.5) / 7.4);                  // 0 at 86°, 1 at 72° (t 0.5 → 7.9)
+    setOdometer(FROM + (TO - FROM) * k);
+    haze.set(1 - k);
+    // orange → warm white → ice blue (a straight blend goes muddy grey)
+    number.style.color = k < 0.5
+      ? gsap.utils.interpolate(C_HOT, C_MID, k / 0.5)
+      : gsap.utils.interpolate(C_MID, C_COOL, (k - 0.5) / 0.5);
+    // "AC quit on you? Fixed today." → "Comfortable again." (t 8.1 → 8.8)
+    const out = clamp01((t - 8.1) / 0.5);
+    const inn = clamp01((t - 8.3) / 0.5);
+    gsap.set(kickA, { autoAlpha: 1 - out, y: -10 * out });
+    gsap.set(kickB, { autoAlpha: inn, y: 10 * (1 - inn) });
+  }
+
   // Timeline in abstract units (0 → 10). Scrub maps it onto the scroll distance.
   function buildStory({ motion }) {
-    const tl = gsap.timeline({ paused: true, defaults: { ease: 'none' } });
-    const temp = { v: FROM };
+    const tl = gsap.timeline({ paused: true, defaults: { ease: 'none' }, onUpdate: () => applyStory(tl.time()) });
 
     // Camera push: photo, number and cut-out together (one transform on .hero__media)
     if (motion) tl.fromTo(media, { scale: 1 }, { scale: PUSH, duration: 10 }, 0);
@@ -124,14 +146,7 @@
       fromIn: { scale: 0.5 }, toIn: { scale: 1, ease: 'back.out(2)' }
     }));
 
-    // 2. 86° → 72°: odometer + heat haze follow the temperature
-    tl.fromTo(temp, { v: FROM }, {
-      v: TO, duration: 7.4,
-      onUpdate: () => { setOdometer(temp.v); haze.set((temp.v - TO) / (FROM - TO)); }
-    }, 0.5);
-    // colour: orange → warm white → ice blue (a straight blend goes muddy grey)
-    tl.fromTo(number, { color: '#FF7A2F' }, { color: '#F3E7DD', duration: 3.7 }, 0.5)
-      .to(number, { color: '#5CC8FF', duration: 3.7 }, 4.2);
+    // 2. 86° → 72° (odometer, haze, colour) and 4. the headline: see applyStory()
 
     // 3. Light: hot afternoon → cool evening (photo + cut-out), warm tint → cool tint
     tl.fromTo(cools, { opacity: 0 }, { opacity: 1, duration: 7.6 }, 0.3)
@@ -146,10 +161,8 @@
       ]
     }, 7.7);
 
-    // 4. Small line: "AC quit on you? Fixed today." → "Comfortable again."
-    swap(tl, kicker, 8.1, 0.5, { out: { y: -10 }, fromIn: { y: 10 }, toIn: { y: 0 } });
-
     tl.to({}, { duration: 0.6 }, 9.4); // short hold at the very end
+    applyStory(0);
     return tl;
   }
 
