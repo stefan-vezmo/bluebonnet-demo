@@ -425,8 +425,12 @@
 
     el.querySelector('[data-pc-book]').addEventListener('click', (e) => {
       e.preventDefault();
-      booking.scrollIntoView({ behavior: reduce.matches ? 'auto' : 'smooth', block: 'start' });
-      booking.focus({ preventScroll: true });
+      // booking.js lands on the booking heading (below the header); fall back to the section
+      if (window.Bluebonnet.goToBooking) window.Bluebonnet.goToBooking();
+      else {
+        booking.scrollIntoView({ behavior: reduce.matches ? 'auto' : 'smooth', block: 'start' });
+        booking.focus({ preventScroll: true });
+      }
     });
     el.querySelector('[data-pc-restart]').addEventListener('click', restart);
 

@@ -1,1 +1,11 @@
 .DS_Store
+
+# Env / secrets
+.env
+.env.*
+
+# Vercel
+.vercel
+
+# Dependencies (if added later)
+node_modules/
