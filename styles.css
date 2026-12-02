@@ -319,6 +319,8 @@ img, svg { display: block; }
 .hero__cut--warm { filter: var(--grade-hot) drop-shadow(0 10px 22px rgba(0, 0, 0, .3)); }
 .hero__cut--cool { opacity: 0; filter: var(--grade-evening) drop-shadow(0 10px 22px rgba(0, 0, 0, .3)); will-change: opacity; }
 
+.hero__cut-grade { display: none; }
+
 /* Readability for the top-left text (under the number, so it never dims it) */
 .hero__shade {
   position: absolute; inset: 0;
@@ -1147,6 +1149,72 @@ img, svg { display: block; }
     transition: opacity .3s ease, transform .45s cubic-bezier(.2, .8, .2, 1), visibility 0s linear .45s;
   }
   .action-bar .btn--primary { flex: 1; }
+}
+
+/* =========================================================
+   PHONES ONLY (<768px): readability of the giant number + the hand-off
+   into the light section
+   ========================================================= */
+@media (max-width: 767px) {
+  /* 1. logo a little lower (back in the pill's centre once the header turns into the pill) */
+  .brand { transition: translate .45s cubic-bezier(.2, .8, .2, 1); }
+  .site-header:not(.is-scrolled) .brand { translate: 0 14px; }
+
+  /* 2. navy grade over the upper half of the photo, in frame coordinates, so the photo
+        (.hero__shade) and the technician (.hero__cut-grade, masked to the cut-out) get
+        exactly the same darkening and he never looks pasted on */
+  .hero__stage {
+    --grade-top: calc(-1 * var(--fy));            /* screen top, measured inside the photo frame */
+    --m-grade: linear-gradient(180deg,
+      rgba(var(--navy-rgb), .82) var(--grade-top),
+      rgba(var(--navy-rgb), .72) calc(var(--grade-top) + 16cqh),
+      rgba(var(--navy-rgb), .56) calc(var(--grade-top) + 30cqh),
+      rgba(var(--navy-rgb), .34) calc(var(--grade-top) + 42cqh),
+      rgba(var(--navy-rgb), .14) calc(var(--grade-top) + 52cqh),
+      rgba(var(--navy-rgb), 0)   calc(var(--grade-top) + 60cqh));
+  }
+  .hero__shade,
+  .hero__cut-grade {
+    position: absolute;
+    inset: auto;
+    left: var(--fx);
+    top: var(--fy);
+    width: var(--fw);
+    height: var(--fh);
+    background: var(--m-grade);
+    pointer-events: none;
+  }
+  .hero__cut-grade {
+    display: block;
+    -webkit-mask: url(images/hero-mobile-cutout.webp) 0 0 / 100% 100% no-repeat;
+    mask: url(images/hero-mobile-cutout.webp) 0 0 / 100% 100% no-repeat;
+  }
+
+  /* fully opaque digits + a very soft dark glow for separation (a filter, so the
+     odometer windows don't clip it) */
+  .hero__number {
+    opacity: 1;
+    filter: drop-shadow(0 0 22px rgba(var(--navy-rgb), .55)) drop-shadow(0 2px 6px rgba(var(--navy-rgb), .35));
+  }
+
+  /* 3. longer, softer navy → paper fade below the button (smootherstep stops) */
+  .checker {
+    padding-top: calc(160px + 40px);
+    background:
+      linear-gradient(180deg,
+      #0B1626 0px,
+      #0D1828 16px,
+      #192332 32px,
+      #313A47 48px,
+      #565C65 64px,
+      #80848A 80px,
+      #ABADAF 96px,
+      #D0CFCD 112px,
+      #E8E6E2 128px,
+      #F4F1EC 144px,
+      #F6F3EE 160px) no-repeat,
+      #F6F3EE;
+  }
 }
 
 /* Short phones (e.g. 375×667): a tighter bottom stack, and a zoom that keeps the photo frame
