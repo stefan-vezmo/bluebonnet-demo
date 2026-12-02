@@ -1117,6 +1117,19 @@ img, svg { display: block; }
 .bk-input::placeholder { color: #9AA3AF; }
 .bk-input:hover { border-color: #B9AE9C; }
 .bk-input:focus { outline: none; border-color: var(--ink); box-shadow: 0 0 0 4px rgba(11, 22, 38, .1); }
+/* Autofill: keep the white field and navy text (browsers paint their own background,
+   which an inset shadow covers; the focus ring is layered back on top) */
+.bk-input:-webkit-autofill,
+.bk-input:-webkit-autofill:hover,
+.bk-input:-webkit-autofill:focus,
+.bk-input:autofill {
+  -webkit-text-fill-color: var(--ink);
+  caret-color: var(--ink);
+  box-shadow: inset 0 0 0 1000px #FFFFFF;
+  transition: background-color 9999s ease-out 0s, border-color .2s ease, box-shadow .2s ease;
+}
+.bk-input:-webkit-autofill:focus,
+.bk-input:autofill:focus { box-shadow: inset 0 0 0 1000px #FFFFFF, 0 0 0 4px rgba(11, 22, 38, .1); }
 .bk-input[aria-invalid="true"] { border-color: var(--red); }
 .bk-input[aria-invalid="true"]:focus { box-shadow: 0 0 0 4px rgba(229, 72, 77, .14); }
 .bk-textarea { height: auto; min-height: 104px; padding: 14px 16px; resize: vertical; }
