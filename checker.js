@@ -23,7 +23,7 @@
   /* ---------- Lucide icons (stroke 1.75) ---------- */
   const ICON = {
     check:    '<path d="M20 6 9 17l-5-5"/>',
-    bulb:     '<path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/>',
+    checkCircle: '<circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/>',
     power:    '<path d="M12 2v10"/><path d="M18.4 6.6a9 9 0 1 1-12.77.04"/>',
     tag:      '<path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z"/><circle cx="7.5" cy="7.5" r=".5" fill="currentColor"/>',
     calendar: '<path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/><path d="m9 16 2 2 4-4"/>',
@@ -321,7 +321,7 @@
     const picked = state.answers[q.id] && state.answers[q.id].value;
     const el = html(`
       <div class="pc-step" data-pc-step="q">
-        <div class="pc-panel">
+        <div class="pc-q">
           <p class="pc-q__meta"><span class="pc-sym">${symIcon(state.symptom)}${sym.label}</span><span aria-hidden="true">·</span><span>Question ${i + 1} of ${sym.questions.length}</span></p>
           <h3 class="pc-q__title" id="pc-q-${q.id}" tabindex="-1">${q.q}</h3>
           ${q.help ? `<p class="pc-q__help">${q.help}</p>` : ''}
@@ -374,7 +374,7 @@
     const sym = SYMPTOMS[state.symptom];
     const el = html(`
       <div class="pc-step" data-pc-step="result">
-        <article class="pc-panel pc-result" aria-labelledby="pc-result-title">
+        <article class="pc-ticket pc-ticket--${state.urgency}" aria-labelledby="pc-result-title">
           <div class="pc-result__top">
             <span class="badge badge--${state.urgency}"><span class="badge__dot" aria-hidden="true"></span>${state.urgencyLabel}</span>
             <span class="pc-sym">${symIcon(state.symptom)}${sym.label}</span>
@@ -386,7 +386,7 @@
 
           ${state.tryFirst.length ? `
           <div class="pc-try">
-            <p class="pc-try__head">${icon('bulb')}Try this first</p>
+            <p class="pc-try__head">${icon('checkCircle')}Try this first</p>
             <ol>${state.tryFirst.map((t) => `<li><span>${t}</span></li>`).join('')}</ol>
           </div>` : ''}
 
@@ -459,6 +459,27 @@
     if (!actions || !bar || !('IntersectionObserver' in window)) return;
     io = new IntersectionObserver(([e]) => bar.classList.toggle('is-yielding', e.isIntersecting));
     io.observe(actions);
+  }
+
+  /* ---------- Rows stagger in the first time the list scrolls into view ---------- */
+  const rowList = symStep.querySelector('.pc-rows');
+  if (rowList && !reduce.matches) {
+    rowList.classList.add('is-pending');
+    let ticking = false;
+    const reveal = () => {
+      window.removeEventListener('scroll', onScroll);
+      rowList.classList.add('is-in');
+      rowList.classList.remove('is-pending');
+    };
+    const check = () => {
+      ticking = false;
+      const r = rowList.getBoundingClientRect();
+      if (r.top < window.innerHeight * 0.85 && r.bottom > 0) reveal();
+    };
+    function onScroll() { if (!ticking) { ticking = true; requestAnimationFrame(check); } }
+    window.addEventListener('scroll', onScroll, { passive: true });
+    rowList.addEventListener('focusin', reveal, { once: true });   // keyboard users never wait
+    check();
   }
 
   /* ---------- Restore a finished result after a reload (same tab only) ---------- */
