@@ -154,6 +154,93 @@
         </p>
       </div>
     </section>
+
+    <!-- ============ SECTION 2: PROBLEM CHECKER ============
+         Symptom → 2–3 quick questions → result. Driven by checker.js;
+         the result is saved to window.Bluebonnet.checker + sessionStorage for the booking step. -->
+    <section class="checker" id="checker" aria-labelledby="checker-title" data-tone="neutral">
+      <div class="checker__glow checker__glow--neutral" aria-hidden="true"></div>
+      <div class="checker__glow checker__glow--warm" aria-hidden="true"></div>
+      <div class="checker__glow checker__glow--cool" aria-hidden="true"></div>
+
+      <div class="checker__inner">
+        <header class="checker__head">
+          <p class="eyebrow"><svg class="i" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2"/></svg>Problem checker</p>
+          <h2 class="checker__title" id="checker-title">What’s going on with your system?</h2>
+          <p class="checker__lead">Answer 3 quick questions. Get the likely cause, how urgent it is, and a clear price.</p>
+        </header>
+
+        <div class="pc" data-pc data-view="symptom">
+          <div class="pc__bar">
+            <p class="pc__count"><strong data-pc-count>Step 1 of 3</strong><span class="pc__sep" aria-hidden="true"> · </span><span data-pc-sub>Choose a symptom</span></p>
+            <button type="button" class="pc__back" data-pc-back><svg class="i" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>Back</button>
+          </div>
+          <div class="pc__track" aria-hidden="true"><span class="pc__fill" data-pc-fill></span></div>
+          <p class="sr-only" aria-live="polite" data-pc-live></p>
+
+          <div class="pc__stage" data-pc-stage>
+            <div class="pc-step" data-pc-step="symptom">
+              <h3 class="sr-only" tabindex="-1">Step 1 of 3: what’s happening?</h3>
+              <ul class="pc-cards" role="list">
+            <li>
+              <button type="button" class="pc-card" data-symptom="noCooling" data-tone="cool">
+                <span class="pc-card__icon"><svg class="i" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M2 12h20"/><path d="M12 2v20"/><path d="m20 16-4-4 4-4"/><path d="m4 8 4 4-4 4"/><path d="m16 4-4 4-4-4"/><path d="m8 20 4-4 4 4"/></svg></span>
+                <span class="pc-card__go"><svg class="i" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 18 6-6-6-6"/></svg></span>
+                <span class="pc-card__title">No cooling</span>
+                <span class="pc-card__hint">Warm air, or nothing at all</span>
+              </button>
+            </li>
+            <li>
+              <button type="button" class="pc-card" data-symptom="noHeat" data-tone="warm">
+                <span class="pc-card__icon"><svg class="i" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg></span>
+                <span class="pc-card__go"><svg class="i" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 18 6-6-6-6"/></svg></span>
+                <span class="pc-card__title">No heat</span>
+                <span class="pc-card__hint">Cold air, or it won’t start</span>
+              </button>
+            </li>
+            <li>
+              <button type="button" class="pc-card" data-symptom="noise" data-tone="neutral">
+                <span class="pc-card__icon"><svg class="i" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/><path d="M16 9a5 5 0 0 1 0 6"/><path d="M19.364 18.364a9 9 0 0 0 0-12.728"/></svg></span>
+                <span class="pc-card__go"><svg class="i" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 18 6-6-6-6"/></svg></span>
+                <span class="pc-card__title">Strange noise</span>
+                <span class="pc-card__hint">Banging, squealing, buzzing</span>
+              </button>
+            </li>
+            <li>
+              <button type="button" class="pc-card" data-symptom="water" data-tone="neutral">
+                <span class="pc-card__icon"><svg class="i" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 16.3c2.2 0 4-1.83 4-4.05 0-1.16-.57-2.26-1.71-3.19S7.29 6.75 7 5.3c-.29 1.45-1.14 2.84-2.29 3.76S3 11.1 3 12.25c0 2.22 1.8 4.05 4 4.05z"/><path d="M12.56 6.6A10.97 10.97 0 0 0 14 3.02c.5 2.5 2 4.9 4 6.5s3 3.5 3 5.5a6.98 6.98 0 0 1-11.91 4.97"/></svg></span>
+                <span class="pc-card__go"><svg class="i" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 18 6-6-6-6"/></svg></span>
+                <span class="pc-card__title">Water leaking</span>
+                <span class="pc-card__hint">Puddles, drips or ceiling stains</span>
+              </button>
+            </li>
+            <li>
+              <button type="button" class="pc-card" data-symptom="thermostat" data-tone="neutral">
+                <span class="pc-card__icon"><svg class="i" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M17 17H4a2 2 0 0 1-2-2V5c0-1.5 1-2 1-2"/><path d="M22 15V5a2 2 0 0 0-2-2H9"/><path d="M8 21h8"/><path d="M12 17v4"/><path d="m2 2 20 20"/></svg></span>
+                <span class="pc-card__go"><svg class="i" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 18 6-6-6-6"/></svg></span>
+                <span class="pc-card__title">Thermostat blank</span>
+                <span class="pc-card__hint">Dark screen, no response</span>
+              </button>
+            </li>
+            <li>
+              <button type="button" class="pc-card" data-symptom="bill" data-tone="neutral">
+                <span class="pc-card__icon"><svg class="i" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"/><path d="M12 17.5v-11"/></svg></span>
+                <span class="pc-card__go"><svg class="i" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 18 6-6-6-6"/></svg></span>
+                <span class="pc-card__title">High energy bill</span>
+                <span class="pc-card__hint">Costs up, comfort the same</span>
+              </button>
+            </li>
+              </ul>
+            </div>
+          </div>
+
+          <noscript><p class="pc-noscript">Call us at <a href="tel:+12145550187">(214) 555-0187</a> and we’ll talk it through.</p></noscript>
+        </div>
+      </div>
+    </section>
+
+    <!-- Booking (next section) — placeholder target for "Book a technician" -->
+    <section class="booking" id="booking" aria-label="Book a technician" tabindex="-1"></section>
   </main>
 
   <!-- Mobile floating action bar (appears once the hero "Book a repair" has scrolled away) -->
@@ -167,5 +254,6 @@
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script>
   <script src="main.js"></script>
+  <script src="checker.js"></script>
 </body>
 </html>
