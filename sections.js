@@ -59,11 +59,12 @@
       }
     }
     function addStep(tl, step, i, at) {
-      tl.fromTo(q(step, '[data-how-card]'), { autoAlpha: 0, y: 32, scale: 0.96 }, { autoAlpha: 1, y: 0, scale: 1, duration: 0.8, ease: 'power2.out' }, at - 0.1)
-        .fromTo(q(step, '[data-how-num]'), { opacity: 0.16 }, { opacity: NUM_OP, duration: 0.6 }, at)
-        .fromTo(q(step, '[data-how-dot]'), { scale: 0.55, opacity: 0.35 }, { scale: 1, opacity: 1, duration: 0.4 }, at)
-        .fromTo(step.querySelectorAll('[data-how-text]'), { autoAlpha: 0, y: 12 }, { autoAlpha: 1, y: 0, duration: 0.6, stagger: 0.12 }, at + 0.1);
-      addMoment(tl, step, i, at + 0.7);
+      // short and small: under 400ms, 12–14px of movement
+      tl.fromTo(q(step, '[data-how-card]'), { autoAlpha: 0, y: 14, scale: 0.98 }, { autoAlpha: 1, y: 0, scale: 1, duration: 0.35, ease: 'power2.out' }, at)
+        .fromTo(q(step, '[data-how-num]'), { opacity: 0.16 }, { opacity: NUM_OP, duration: 0.3 }, at)
+        .fromTo(q(step, '[data-how-dot]'), { scale: 0.55, opacity: 0.35 }, { scale: 1, opacity: 1, duration: 0.3 }, at)
+        .fromTo(step.querySelectorAll('[data-how-text]'), { autoAlpha: 0, y: 12 }, { autoAlpha: 1, y: 0, duration: 0.3, stagger: 0.06 }, at + 0.05);
+      addMoment(tl, step, i, at + 0.4);
     }
 
     const mm = gsap.matchMedia();
@@ -76,16 +77,20 @@
       if (reduce) return; // CSS shows the finished timeline
 
       if (wide && tall) {
-        // one scrubbed timeline (0 → 10): line 0.5 → 7.5, steps at the line's dots (0.5 / 4 / 7.5)
+        // one scrubbed timeline (0 → ~8.8): step 01 is already active when the section pins
+        // (its card, number and text are in their final CSS state; only its little moment plays
+        // right away), the line runs 0 → 7 and steps 02 / 03 activate at its dots (3.5 / 7)
         const tl = gsap.timeline({ defaults: { ease: 'none' } });
         // revealed with a clip (not scaled) so the colour stays put: orange at 01, ice at 03
-        tl.fromTo(fill, { clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0% 0 0)', duration: 7, ease: 'none' }, 0.5);
-        [0.5, 4, 7.5].forEach((at, i) => addStep(tl, steps[i], i, at));
-        tl.to({}, { duration: 0.5 }, 9.5);
+        tl.fromTo(fill, { clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0% 0 0)', duration: 7, ease: 'none' }, 0);
+        addMoment(tl, steps[0], 0, 0.2);
+        addStep(tl, steps[1], 1, 3.5);
+        addStep(tl, steps[2], 2, 7);
+        tl.to({}, { duration: 0.4 }, 8.4);   // short hold at the end
         ScrollTrigger.create({
           trigger: pin,
           start: 'top top',
-          end: '+=200%',
+          end: '+=150%',
           pin: true,
           scrub: 0.6,
           anticipatePin: 1,
@@ -99,12 +104,14 @@
       const [from, to] = wide ? ['inset(0 100% 0 0)', 'inset(0 0% 0 0)'] : ['inset(0 0 100% 0)', 'inset(0 0 0% 0)'];
       gsap.fromTo(fill, { clipPath: from }, {
         clipPath: to, ease: 'none',
-        scrollTrigger: { trigger: track, start: 'top 75%', end: 'bottom 60%', scrub: 0.4 }
+        scrollTrigger: { trigger: track, start: 'top 90%', end: 'bottom 60%', scrub: 0.4 }
       });
       steps.forEach((step, i) => {
         const tl = gsap.timeline({ paused: true });
         addStep(tl, step, i, 0.1);
-        ScrollTrigger.create({ trigger: step, start: 'top 80%', once: true, onEnter: () => tl.play() });
+        // early (90% down the viewport); also fires at once if the step is already above that line
+        if (step.getBoundingClientRect().top < window.innerHeight * 0.9) tl.progress(1);   // already passed: show it done
+        else ScrollTrigger.create({ trigger: step, start: 'top 90%', once: true, onEnter: () => tl.play() });
       });
     });
   }
@@ -214,7 +221,7 @@
   if (bars && !reduceMQ.matches) {
     bars.classList.add('is-pending');
     const stop = onView(() => {
-      if (inView(bars, 80)) { bars.classList.remove('is-pending'); stop(); }
+      if (bars.getBoundingClientRect().top < window.innerHeight * 0.9) { bars.classList.remove('is-pending'); stop(); }
     });
   }
 

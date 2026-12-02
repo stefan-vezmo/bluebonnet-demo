@@ -516,7 +516,9 @@
     const check = () => {
       ticking = false;
       const r = rowList.getBoundingClientRect();
-      if (r.top < window.innerHeight * 0.85 && r.bottom > 0) reveal();
+      // early (top of the list 90% down the viewport), and also when it's already been scrolled
+      // past, so a fast scroll or a jump never leaves the list hidden
+      if (r.top < window.innerHeight * 0.9) reveal();
     };
     function onScroll() { if (!ticking) { ticking = true; requestAnimationFrame(check); } }
     window.addEventListener('scroll', onScroll, { passive: true });
